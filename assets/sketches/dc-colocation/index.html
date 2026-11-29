@@ -844,6 +844,13 @@ button.bb-empty:focus-visible{outline:2px solid #4c7088;outline-offset:2px}
 .pc-mon{font-size:11.5px;color:#56636a;text-align:center;white-space:nowrap}
 .pcard.m .pc-mon{font-size:10.5px}
 .pexp-rm{display:flex;justify-content:flex-end;margin-top:8px}
+.flymoney{position:fixed;z-index:9999;pointer-events:none;font-weight:800;font-size:15px;line-height:1;padding:5px 10px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(48,61,67,.18)}
+.flymoney.up{background:#eaf2ec;color:#4f7d5f;border:1px solid #b9d0bf}
+.flymoney.down{background:#f6e9e4;color:#a65a43;border:1px solid #e3c0b3}
+.quarter-result.qup .fval{color:#4f7d5f;animation:qpulse .7s ease-out}
+.quarter-result.qdown .fval{color:#a65a43;animation:qpulse .7s ease-out}
+@keyframes qpulse{0%{transform:scale(1.14)}100%{transform:scale(1)}}
+.quarter-result .fval{display:inline-block;transform-origin:left center}
 .mo-when{margin:0;font-size:12.5px;color:#3e5a6c;font-weight:600}
 .mo-d dt.win{color:#4f7d5f}.mo-d dt.fail{color:#a65a43}
 @media (prefers-reduced-motion: reduce){.pipeflow.on{animation:none}.gtruck.goa,.gtruck.gob{animation:none;opacity:0}}
@@ -1520,20 +1527,20 @@ const MIS_Q = [0, 2160, 4344, 6552, 8760];
 // Own assumptions: the servers' cooling water is 30 °C. The town's pipes need 65 °C in mild weather and
 // up to 90 °C in the cold. The pump reaches half of the theoretical (Carnot) best, which gives a COP of 3 to 4.8.
 // Heat asked for follows the outdoor temperature (base 15 °C) plus hot water all year, 15 % of the total.
-// The town asks for up to 40 MW of heat. One fixed size: the player does not pick a contract.
+// The town asks for up to 50 MW of heat. One fixed size: the player does not pick a contract.
 // The station costs 2.6 M€ a year (annuity and upkeep). The town's old oil boiler covers up to 20 MW of any shortfall,
 // at 100 € per MWh on your bill. Beyond that the town goes cold.
-// The heat pump runs only on spare power from your own plants, up to 15 MW, and fills a hot-water tank of 1,000 MWh
-// (a large district heating tank, about 20,000 m³). The town takes its heat from the tank. Own assumptions.
-const MIS_HEAT = { pumpMW: 15, tankMWh: 1000, srcC: 30, townMW: 40, oilMW: 20, capYr: 2.6e6, boiler: 100, priceBase: 35, pricePerDeg: 1.5, buildHours: 336 };
+// The heat pump runs only on spare power from your own plants, up to 20 MW, and fills a hot-water tank of 1,250 MWh
+// (a large district heating tank, about 25,000 m³). The town pays 75 € per MWh of heat, plus 1.5 € per degree below 15 °C. The town takes its heat from the tank. Own assumptions.
+const MIS_HEAT = { pumpMW: 20, tankMWh: 1250, srcC: 30, townMW: 50, oilMW: 20, capYr: 2.6e6, boiler: 100, priceBase: 75, pricePerDeg: 1.5, buildHours: 336 };
 // The greenhouse: about 10 hectares of tomatoes. Own assumptions, rough:
 // Heat: straight from the servers' 30 °C cooling water, up to 15 MW on the coldest night. No heat pump.
 // Light: daylight follows the day length in Stockholm and gives up to 0.45 t an hour at midsummer, close to nothing in December.
 // Lamps: up to 20 MW, and they run only on spare power from your own wind, sun and nuclear (after the datacenter and the battery).
-// Each MWh of lamp light grows 0.05 t (20 kWh per kg). A truck takes every 200 t, and you keep 1.2 € per kg after the growers' wages and costs.
-// So a MWh of spare power turns into about 60 € of tomatoes. The greenhouse costs 2.4 M€ a year.
+// Each MWh of lamp light grows 0.05 t (20 kWh per kg). A truck takes every 200 t, and you keep 2 € per kg after the growers' wages and costs.
+// So a MWh of spare power turns into about 100 € of tomatoes. The greenhouse costs 2.4 M€ a year.
 // The rival in the race grows on the same daylight plus 0.5 t an hour from lamps that run every hour.
-const MIS_GREEN = { heatMW: 15, lampMW: 20, sunRate: 0.45, lampRate: 0.05, price: 1200, truckT: 200, capYr: 2.4e6, buildHours: 336, rival: 0.5, weeks: 6 };
+const MIS_GREEN = { heatMW: 15, lampMW: 20, sunRate: 0.45, lampRate: 0.05, price: 2000, truckT: 200, capYr: 2.4e6, buildHours: 336, rival: 0.5, weeks: 6 };
 
 // Missions arrive as bubbles on the map, from people around the datacenter. All are optional.
 // h: how long the whole mission takes from the day you say yes (hours), so it is only offered when it fits in the year.
@@ -2777,7 +2784,7 @@ class Component extends DCLogic {
           const fine = strikes <= 1 ? 0 : Math.max(2, Math.round(gap * 0.5 * (strikes - 1))) * 1e6;
           if (fine > 0) {
             this.accounts.stats.fines += fine; this.accounts.logEvent(gameT, '⚖️');
-            this.accounts.book('cost', { 'One-time charges': fine });
+            this.flyBook('cost', { 'One-time charges': fine });
             up.extras = this.extrasNow(st).concat([{ label: 'regulator fine', amount: fine, until: gameT + 2184 }]);
           }
           this.stop();
@@ -2796,7 +2803,7 @@ class Component extends DCLogic {
           const fine = res.ok ? 0 : 12.5e6 * (this.charOf(s)?.mod.fine || 1);
           if (!res.ok) {
             camp.busted = true; camp.tr = gameT;
-            this.accounts.book('cost', { 'One-time charges': fine });
+            this.flyBook('cost', { 'One-time charges': fine });
             up.extras = this.extrasNow(st).concat([{ label: 'fine', amount: fine, until: gameT + 2184 }]);
           }
           this.stop();
@@ -2832,7 +2839,7 @@ class Component extends DCLogic {
   resolveLeak(inHouse) {
     const s = this.state;
     if (s.modal?.kind !== 'leak' || !s.leak || s.leak.resolved) return;
-    if (inHouse) this.accounts.book('cost', { 'One-time charges': this.meta().flexInHouseCost });
+    if (inHouse) this.flyBook('cost', { 'One-time charges': this.meta().flexInHouseCost });
     this.setState({ flexOn: inHouse, leak: { ...s.leak, resolved: true } });
     this.closeModal();
   }
@@ -3159,6 +3166,64 @@ class Component extends DCLogic {
   }
 
 
+  // ===== Money that flies =====
+  // A one-off payment lifts off where it comes from and flies to the quarterly result, which then counts up or down.
+  flySrc() {
+    const vis = (q) => Array.from(document.querySelectorAll(q)).find((e) => e.offsetParent !== null);
+    const el = vis('.misrow') || vis('.pcard');
+    if (el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+    const p = this._ptr;
+    if (p && performance.now() - p.t < 4000) return { x: p.x, y: p.y };
+    return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  }
+  flyBook(kind, lines) {
+    const v = Object.values(lines).reduce((a, x) => a + x, 0) * (kind === 'revenue' ? 1 : -1);
+    const p = this._ptr;
+    const src = p && performance.now() - p.t < 4000 ? { x: p.x, y: p.y } : null;
+    this.flyMoney(v, src, () => this.accounts.book(kind, lines));
+  }
+  flyMoney(v, src, done) {
+    if (!this._ptrOn && typeof document !== 'undefined') {
+      this._ptrOn = true;
+      document.addEventListener('pointerdown', (e) => { this._ptr = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
+    }
+    const acc = this.accounts;
+    const book = () => { if (this.accounts === acc) done(); };
+    const tgt = typeof document !== 'undefined' && Array.from(document.querySelectorAll('.quarter-result .fval')).find((e) => e.offsetParent !== null);
+    const calm = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!tgt || !Math.abs(v) || calm || !document.body.animate) { book(); this.qTween(v); return; }
+    const from = src || this.flySrc();
+    const to = tgt.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'flymoney ' + (v >= 0 ? 'up' : 'down');
+    el.textContent = (v >= 0 ? '+' : '−') + this.fmt(Math.abs(v) / 1e6, 1) + ' M€';
+    el.style.left = from.x + 'px'; el.style.top = from.y + 'px';
+    el.style.fontFamily = getComputedStyle(tgt).fontFamily;
+    document.body.appendChild(el);
+    const dx = to.left + to.width / 2 - from.x, dy = to.top + to.height / 2 - from.y;
+    const at = (x, y, sc) => 'translate(calc(-50% + ' + x + 'px), calc(-50% + ' + y + 'px)) scale(' + sc + ')';
+    const an = el.animate([
+      { transform: at(0, 0, 0.8), opacity: 0 },
+      { transform: at(0, -18, 1.12), opacity: 1, offset: 0.22 },
+      { transform: at(dx, dy, 0.8), opacity: 1, offset: 0.9 },
+      { transform: at(dx, dy, 0.6), opacity: 0 }
+    ], { duration: 1100, easing: 'cubic-bezier(.45,0,.25,1)' });
+    let landed = false;
+    const land = () => { if (landed) return; landed = true; el.remove(); book(); this.qTween(v); };
+    an.onfinish = land; setTimeout(land, 1600);
+  }
+  qTween(v) {
+    this._qTw = { v, t0: performance.now() };
+    const step = () => { if (!this._qTw) return; this.setState({ qtw: performance.now() }); if (performance.now() - this._qTw.t0 < 900) requestAnimationFrame(step); else { this._qTw = null; this.setState({ qtw: 0 }); } };
+    requestAnimationFrame(step);
+  }
+  qShown(q) {
+    const T = this._qTw; if (!T) return q;
+    const p = Math.min(1, (performance.now() - T.t0) / 700), e = 1 - Math.pow(1 - p, 3);
+    return q - T.v * (1 - e);
+  }
+  qCls() { const T = this._qTw; return T ? (T.v >= 0 ? ' qup' : ' qdown') : ''; }
+
   // ===== Missions =====
   // numbers in an offer that depend on what you have built
   // the coldest week two to eight weeks ahead, if it is cold enough to be a test: [start, end] or null
@@ -3414,7 +3479,7 @@ class Component extends DCLogic {
     const cross = (h) => prev < h && hour >= h;
     const rw = Object.assign({}, s.rw || {});
     let rwChanged = false;
-    const pay = (label, v) => { A.book(v >= 0 ? 'revenue' : 'cost', v >= 0 ? { 'Mission rewards': v } : { 'One-time charges': -v }); A.logEvent(gameT, v >= 0 ? '🎯' : '💸'); };
+    const pay = (label, v) => { if (!v) return; A.logEvent(gameT, v >= 0 ? '🎯' : '💸'); this.flyMoney(v, null, () => A.book(v >= 0 ? 'revenue' : 'cost', v >= 0 ? { 'Mission rewards': v } : { 'One-time charges': -v })); };
     const m = (x) => this.fmt(x / 1e6, Math.abs(x) < 10e6 ? 1 : 0) + ' M€';
     const busy = () => !!up.modal;
     // the readiness contract pays at the start of each month while you keep the firm power
@@ -4268,7 +4333,7 @@ class Component extends DCLogic {
       stat('Monthly revenue', money(monthRev), 'revenue', '', 'desktop-stat'),
       stat('Monthly cost', money(monthCost), 'cost', '', 'desktop-stat'),
       stat('Revenue / cost', this.fmt(monthRev / 1e6, 1) + ' / ' + money(monthCost), 'both', '', 'revenue-cost'),
-      stat('Quarterly result', money(quarterProfit), 'quarter', 'Q' + currentQuarter + ' so far', 'quarter-result', quarterProfit < 0),
+      stat('Quarterly result', money(this.qShown(quarterProfit)), 'quarter', 'Q' + currentQuarter + ' so far', 'quarter-result' + this.qCls(), quarterProfit < 0),
       { label: 'CO2 from gas per year', value: this.fmt(r.sum.gas * M.gas.co2 / 1000) + ' kt', note: '', cls: 'fval', ncls: 'fnote ok', bcls: 'fact desktop-stat' }
     ];
     out.stats.forEach((tile) => { tile.plain = !tile.action; });
@@ -4316,7 +4381,7 @@ class Component extends DCLogic {
         out.openCook = () => { this.stop(); set({ modal: { kind: 'cook' }, resume: !!s.playing, playing: false }); };
         const buyCook = (veg, lab, game) => {
           const ex = this.extrasNow(s).concat([{ label: 'cookout', amount: game ? 1.5e6 : 0.5e6, until: t + 2184 }]);
-          this.accounts.book('cost', { 'One-time charges': game ? 1.5e6 : 0.5e6 });
+          this.flyBook('cost', { 'One-time charges': game ? 1.5e6 : 0.5e6 });
           this.accounts.stats.cookouts += 1; this.accounts.logEvent(t, '🌭');
           this.setState({ cookout: { t0: t, vegan: !!veg, lab: !!lab, game: !!game }, extras: ex, cookNo: null });
           this.closeModal();
@@ -4511,7 +4576,7 @@ class Component extends DCLogic {
         artGreen: x.art === 'green', artFossil: x.art === 'fossil', artDigital: x.art === 'digital', artJobs: x.art === 'jobs',
         buy: () => {
           const ex = this.extrasNow(s).concat([{ label: 'ads', amount: 2e6, until: (s.gameT || 0) + 2184 }]);
-          this.accounts.book('cost', { 'One-time charges': 2e6 });
+          this.flyBook('cost', { 'One-time charges': 2e6 });
           this.accounts.stats.ads += 1; this.accounts.logEvent(s.gameT || 0, '📣');
           this.setState({ campaign: { key: x.key, calm: x.calm, t0: s.gameT || 0, reviewed: false }, extras: ex });
           this.closeModal();
@@ -4641,7 +4706,7 @@ class Component extends DCLogic {
       this.accounts.stats.shutdowns = (this.accounts.stats.shutdowns || 0) + 1;
       this.accounts.logEvent(s.gameT || 0, '🚧');
       const ex = this.extrasNow(s).concat([{ label: 'repairs', amount: 20e6, until: (s.gameT || 0) + 2184 }]);
-      this.accounts.book('cost', { 'One-time charges': 20e6 });
+      this.flyBook('cost', { 'One-time charges': 20e6 });
       this.setState({ shutdown: false, furyH: 0, modal: null, extras: ex });
     };
     out.restart = out.reset;
