@@ -25,7 +25,9 @@ const colocationTerms = Object.freeze({
   startRented: 5,
   // The board approves the next module when you have made this much since the last expansion,
   // and public anger is below the limit. Building takes a week.
+  // Each step costs more than the last: 20, then 35, then 55 M€ of profit since the previous expansion.
   expandProfit: 20e6,
+  expandProfitSteps: [20e6, 35e6, 55e6],
   expandAngerMax: 50,
   buildHours: 7 * 24,
   reliabilityWindowHours: 28 * 24,
@@ -262,6 +264,8 @@ class ColocationAccounts {
       this.export = { volume: 0, gross: 0, booked: 0 };
     }
     this.months.push({ month, result: accountTotal(this.month.revenue) - accountTotal(this.month.cost) });
+    // the closed month's lines, for the receipt shown when a month ends
+    this.lastMonth = { month, revenue: this.month.revenue, cost: this.month.cost };
     this.month = { revenue: {}, cost: {} };
     if (nextMonth % 3 === 0) {
       this.lastQuarter = { number: Math.floor(month / 3) + 1, ...this.quarter };
