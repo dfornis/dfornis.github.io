@@ -1925,12 +1925,23 @@ const DCSound = (() => {
     const m = mus, now = ctx.currentTime; m.gain.cancelScheduledValues(now); m.gain.setValueAtTime(m.gain.value, now); m.gain.linearRampToValueAtTime(0, now + (fade == null ? 2.5 : fade));
     setTimeout(() => { try { m.disconnect(); } catch (e) { /* already gone */ } }, 9000);
   };
+  // iPhone and iPad are strict about sound:
+  // - the context only starts inside a tap (touchend or click), not on the first touch of the finger
+  // - Web Audio counts as ringer sound, which the silent switch mutes. Asking for media playback
+  //   (navigator.audioSession on newer iOS, a short silent <audio> clip on older) makes it play like a video does.
+  // - after the app has been in the background the context can be 'interrupted' and must be resumed by the next tap
+  let tag = null;
+  const SILENT = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
   const unlock = () => {
     if (!on || !make()) return;
+    try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) { /* not supported */ }
+    if (!tag) { try { tag = document.createElement('audio'); tag.setAttribute('playsinline', ''); tag.preload = 'auto'; tag.src = SILENT; } catch (e) { tag = null; } }
+    if (tag && tag.paused) { try { const pr = tag.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { /* ignore */ } }
+    try { const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(0); } catch (e) { /* ignore */ }
     const go = () => { if (wantMusic) musicOn(); };
-    if (ctx.state === 'suspended') ctx.resume().then(go, () => {}); else go();
+    if (ctx.state !== 'running') ctx.resume().then(go, () => {}); else go();
   };
-  if (typeof document !== 'undefined') ['pointerdown', 'keydown', 'touchend'].forEach((ev) => document.addEventListener(ev, unlock, { capture: true, passive: true }));
+  if (typeof document !== 'undefined') ['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, unlock, { capture: true, passive: true }));
   // A small volume slider that slides out under the sound button when you click it, and goes away again after a moment.
   let pop = null, range = null, hideT = null, anchor = null, hold = false;
   const place = () => { if (!pop || !anchor) return; const r = anchor.getBoundingClientRect(), w = pop.offsetWidth || 170; let x = anchor.classList.contains('snd-hero') ? r.right - w : r.left + r.width / 2 - w / 2; x = Math.max(8, Math.min(window.innerWidth - w - 8, x)); pop.style.left = x + 'px'; pop.style.top = (r.bottom + 8) + 'px'; };
@@ -1962,6 +1973,7 @@ const DCSound = (() => {
   return {
     onChange(f) { onChange = f; },
     isOn: () => on,
+    state: () => (ctx ? ctx.state : 'none'),
     setOn(v) {
       on = !!v; try { localStorage.setItem('dcpower-sound', on ? 'on' : 'off'); } catch (e) { /* not kept */ }
       if (!on) { musicOff(0.4); if (master && ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.05); }
@@ -1972,7 +1984,8 @@ const DCSound = (() => {
     music(want) { if (want === wantMusic) return; wantMusic = want; if (!want) musicOff(); else if (ctx && ctx.state === 'running') musicOn(); },
     // gap: shortest time in seconds between two of the same sound, so quick clicks do not pile up
     play(name, gap) {
-      if (!on || !ctx || ctx.state !== 'running' || !S[name]) return;
+      if (!on || !ctx || !S[name] || ctx.state === 'closed') return;
+      if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) { /* needs a tap */ } return; }
       const now = performance.now(); if (gap && last[name] && now - last[name] < gap * 1000) return; last[name] = now;
       try { S[name](ctx.currentTime + 0.01); } catch (e) { /* sound is a nice-to-have */ }
     }
@@ -4674,12 +4687,6 @@ class Component extends DCLogic {
     {
       const rows = [];
       if (out.misRow && out.misRow.show) rows.push(out.misRow);
-      else if (s.misLast && s.started) {
-        const L = s.misLast;
-        rows.push({ show: true, npc: '#npc-' + L.npc, name: L.icon + ' ' + L.title, text: L.text, chip: L.ok === true ? 'Done' : L.ok === false ? 'Failed' : 'News', chipCls: 'mchip ' + (L.ok === true ? 'won' : L.ok === false ? 'lost' : 'active'), res: true,
-          btn: false, btnLabel: '', btnOff: false, go: () => {}, stakes: false, stakeList: [], bar: false, barStyle: 'width: 0%', barGoal: 'left: 100%', race: false, youBar: '', themBar: '',
-          info: () => { this.stop(); set({ modal: { kind: 'mres', icon: L.icon, title: L.title, text: L.text }, resume: !!s.playing, playing: false }); } });
-      }
       const side = (k, built) => {
         const sm = (s.smis || {})[k]; if (!built || !sm || sm.st !== 'active') return;
         const D = SIDE[k], left = Math.max(0, Math.ceil((sm.until - hourNow) / 24));
@@ -4701,6 +4708,13 @@ class Component extends DCLogic {
         rows.push(r);
       };
       side('green', gReady); side('heat', ready); side('bath', ready);
+      // the last result stays on the row only until a new job, main or on a building, is running
+      if (!rows.length && s.misLast && s.started) {
+        const L = s.misLast;
+        rows.push({ show: true, npc: '#npc-' + L.npc, name: L.icon + ' ' + L.title, text: L.text, chip: L.ok === true ? 'Done' : L.ok === false ? 'Failed' : 'News', chipCls: 'mchip ' + (L.ok === true ? 'won' : L.ok === false ? 'lost' : 'active'), res: true,
+          btn: false, btnLabel: '', btnOff: false, go: () => {}, stakes: false, stakeList: [], bar: false, barStyle: 'width: 0%', barGoal: 'left: 100%', race: false, youBar: '', themBar: '',
+          info: () => { this.stop(); set({ modal: { kind: 'mres', icon: L.icon, title: L.title, text: L.text }, resume: !!s.playing, playing: false }); } });
+      }
       const open = !!s.rowsOpen;
       const togg = () => set({ rowsOpen: !this.state.rowsOpen });
       rows.forEach((r, i) => { r.cls = (i === 0 ? 'misrow' : 'misrow extra' + (open ? ' open' : '')) + (rows.length > 1 ? ' multi' : '') + (r.res ? ' res' : ''); r.race = !!r.race; r.tog = i === 0 && rows.length > 1; r.togLabel = open ? '−' : '+' + (rows.length - 1); r.togAria = open ? 'Hide the other jobs' : 'Show ' + (rows.length - 1) + ' more'; r.toggle = togg; });
@@ -5270,7 +5284,7 @@ class Component extends DCLogic {
             [null, 'Decoupling is real: our emissions are down, our revenue is down, and my confidence is up 📈 #GreenGrowth', [['Economists', 6], ['Your CFO', 5], ['Degrowth activists', -4]]],
             [null, 'Green jobs are coming to the north! Our hydrogen valley will create thousands of them. Valley to be confirmed. Jobs to be confirmed. #GreenTransition', [['Local politicians', 7], ['Recruiters', -4]]],
             [null, 'Hot take: the best kWh is one you keep in a rock cavern for three weeks and lose two thirds of. Long-duration storage is a mindset 🧠', [['Engineers', 8], ['Hydrogen investors', -4]]],
-            [null, 'Electrons are so 2020. Molecules are the future ⚗️ #HydrogenEconomy', [['Electricians', 7], ['Chemists', -5]]],
+            [null, 'Electrons are so 2020. Molecules are the future ⚗️. Or was it the other way around... anyways --> #HydrogenEconomy', [['Electricians', 7], ['Chemists', -5]]],
             [null, 'Batteries store power for hours. Our cavern stores it for weeks. My LinkedIn posts store value forever 🔋 #Storage', [['Battery engineers', 6], ['LinkedIn cynics', 5]]],
             [null, 'Merry Christmas from the Storage team at DatNorth 🎄 This year Santa switched to a fuel-cell sleigh. The reindeer have been let go.', [['Reindeer herders', 7], ['Christmas purists', 4], ['Techno-optimists', -4]]]
           ]
