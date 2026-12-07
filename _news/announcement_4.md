@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-I published an opinion piece in the Swedish daily SvD on the need for legislation to curb data centers' negative impact on the electricity system, together with Professor Stefan Grönkvist. Read it **[here:](https://www.svd.se/a/JnJqWR/politiker-maste-stalla-krav-pa-nya-datacenter-skriver-kth-forskare)**
+I published an opinion piece in the Swedish daily SvD on the need for legislation to curb data centers' negative impact on the electricity system, together with Professor Stefan Grönkvist. Read it **[here.](https://www.svd.se/a/JnJqWR/politiker-maste-stalla-krav-pa-nya-datacenter-skriver-kth-forskare)**
