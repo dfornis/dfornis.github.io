@@ -193,11 +193,22 @@
         subtitleTimer = setTimeout(() => { subtitle.textContent = text; subtitle.classList.remove("dc-fading"); }, 180);
       }
       function subtitleText(state, use, added, familyLabel) {
-        const hq = { domestic: "HQ in own country", other_europe: "HQ elsewhere in Europe", outside_europe: "HQ outside Europe" }[state.hq];
+        const hq = { domestic: "in the project's own country", other_europe: "elsewhere in Europe", outside_europe: "outside Europe" }[state.hq];
         const types = Array.isArray(state.type) ? state.type : state.type && state.type !== "all" ? [state.type] : [];
-        const base = `${types.length ? `${types.join(" or ")} sites` : "Sites"} in ${familyLabel}${hq ? `, ${hq}` : ""}.`;
-        if (use) return `${base} Existing sites stay at their 2025 level.${hq || types.length ? " The filter applies to new projects only." : ""}`;
-        return `${base} ${added ? "The solid part is the lower estimate." : "Range from lower to upper estimate."}`;
+        const sentences = [`Scenario: ${familyLabel}.`];
+        if (types.length || hq) {
+          sentences.push(`Only ${types.length ? `${types.join(" or ")} ` : ""}projects${hq ? ` from developers headquartered ${hq}` : ""}.`);
+        }
+        if (use) {
+          sentences.push("Existing sites are held at their 2025 level and new projects are added on top.");
+          if (types.length || hq) sentences.push("The filter applies to the new projects only.");
+          sentences.push("The shaded area for each country runs from the lower to the upper estimate.");
+        } else if (added) {
+          sentences.push("The dark part of each bar is the lower estimate. The full bar is the upper estimate.");
+        } else {
+          sentences.push("The shaded area for each country runs from the lower to the upper estimate.");
+        }
+        return sentences.join(" ");
       }
 
       function render() {
@@ -323,16 +334,18 @@
           lows.transition(t).attr("d", (c) => lineAt("low")(c.points));
         }
 
-        // Bars: one thin bar per country and year, side by side. The solid part is the lower estimate.
+        // Bars: one thin bar per country and year, side by side. The dark part is the lower estimate.
+        // The class names are written out in full. The site's build removes CSS rules for class names
+        // it cannot find in the HTML or JS, and a name built from a template is not found.
         const step = x(timeline.years[1]) - x(timeline.years[0]);
         const barW = (step * 0.76) / series.length;
         const barData = series.flatMap((c, ci) => c.points.filter((p) => p.year !== SEAM).map((p) => ({
           key: `${c.key}:${p.year}`, color: c.color, at: x(p.year) - (step * 0.76) / 2 + ci * barW,
           low: added ? p.low : 0, high: added ? p.high : 0 })));
         barsG.attr("pointer-events", "none").transition(t).style("opacity", added ? 1 : 0);
-        for (const part of ["upper", "lower"]) {
-          barsG.selectAll(`rect.dc-timeline-${part}`).data(barData, (b) => b.key)
-            .join((enter) => enter.append("rect").attr("class", `dc-timeline-${part}`).attr("x", (b) => b.at).attr("width", Math.max(1, barW - 0.8))
+        for (const [part, cls] of [["upper", "dc-timeline-upper"], ["lower", "dc-timeline-lower"]]) {
+          barsG.selectAll(`rect.${cls}`).data(barData, (b) => b.key)
+            .join((enter) => enter.append("rect").attr("class", cls).attr("x", (b) => b.at).attr("width", Math.max(1, barW - 0.8))
               .attr("y", v(0)).attr("height", 0))
             .style("fill", (b) => b.color)
             .transition(t).attr("x", (b) => b.at).attr("width", Math.max(1, barW - 0.8))

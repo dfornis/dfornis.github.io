@@ -41,7 +41,7 @@
   const totalRange = (t, kind = "mw") =>
     !t || t.low === null || (t.high === 0 && t.unknown) ? "Unknown" : range(t.low, t.high, kind);
   function createControls() {
-    let state = { family: "dated", measure: "mw", hq: "none", type: [] };
+    let state = { family: "dated", measure: "mw", hq: "none", type: [], flags: false };
     const listeners = new Set();
     return {
       get: () => ({ ...state, type: [...state.type] }),

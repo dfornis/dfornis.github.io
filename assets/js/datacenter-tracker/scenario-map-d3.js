@@ -8,12 +8,47 @@
     { id: "twh", label: "Annual electricity", shortLabel: "TWh", unit: "TWh/year", field: "annual_twh" },
     { id: "mw", label: "Power", shortLabel: "GW", unit: "MW", field: "mw" },
   ];
-  const HQ_HIGHLIGHTS = [
-    { id: "none", label: "All" },
-    { id: "domestic", label: "Domestic" },
-    { id: "other_europe", label: "Other Europe" },
-    { id: "outside_europe", label: "Outside Europe" },
-  ];
+
+  // Flags on the map. With flags shown, the filled part of a site shows the flag of the country where its
+  // developers have their global headquarters. A site with developers from several countries is split into
+  // equal slices, one flag each. A project without a known headquarters adds a grey slice. The ring around
+  // the filled part is grey. The flag images are FLAG_SVGS further down.
+  let showFlags = false;
+  let lastFlagKeys = [];
+  const FLAG_UNKNOWN = "#c4beb5";
+  const FLAG_EDGE = "#56636a";
+  // The countries of all projects at a site. "unknown" stands for a project without a known headquarters.
+  function siteFlagKeys(group) {
+    const keys = new Set();
+    for (const p of group.phases) {
+      const countries = splitTags(p.actor_hq_countries);
+      if (!countries.length) keys.add("unknown");
+      for (const c of countries) keys.add(c);
+    }
+    if (!keys.size) keys.add("unknown");
+    return [...keys];
+  }
+  function flagFill(key) {
+    return FLAG_SVGS[key] ? `url(#dc-flagfill-${key})` : FLAG_UNKNOWN;
+  }
+  // One SVG pattern per flag, in the map's own defs, so a circle or slice can be filled with it.
+  function ensureFlagPatterns(node) {
+    const svg = d3.select(node.ownerSVGElement || node);
+    const defs = svg.selectAll("defs.dc-flag-defs").data([null]).join("defs").attr("class", "dc-flag-defs");
+    defs.selectAll("pattern").data(Object.keys(FLAG_SVGS)).join((enter) => {
+      const pattern = enter.append("pattern").attr("id", (c) => `dc-flagfill-${c}`)
+        .attr("patternContentUnits", "objectBoundingBox").attr("width", 1).attr("height", 1);
+      pattern.append("image").attr("width", 1).attr("height", 1).attr("preserveAspectRatio", "xMidYMid slice")
+        .attr("href", (c) => `data:image/svg+xml,${encodeURIComponent(FLAG_SVGS[c])}`);
+      return pattern;
+    });
+  }
+  // A slice of a circle from angle a0 to a1, counted clockwise from the top.
+  function wedgePath(r, a0, a1) {
+    if (!(r > 0)) return "";
+    const p = (a) => `${(r * Math.sin(a)).toFixed(2)},${(-r * Math.cos(a)).toFixed(2)}`;
+    return `M0,0L${p(a0)}A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0},1 ${p(a1)}Z`;
+  }
 
 
 
@@ -74,6 +109,9 @@
   function styleRing(sel, d) {
     const noSize = d.no_size, empty = !noSize && d.empty;
     // A ring with a disc inside has a faint fill in the same blue. A ring with nothing inside is a grey outline only.
+    // With flags shown, the ring is grey, so the colours on the map are the flags only.
+    if (d.flag_keys && !noSize) return sel.style("fill", RING_EMPTY).style("fill-opacity", empty ? 0.08 : 0.14)
+      .style("stroke", RING_EMPTY).style("stroke-opacity", empty ? 0.75 : 0.6).style("stroke-width", 0.9).style("stroke-dasharray", null);
     return sel.style("fill", noSize || empty ? "none" : SITE_FILL).style("fill-opacity", noSize || empty ? 0 : 0.1)
       .style("stroke", noSize ? RING_NO_SIZE : empty ? RING_EMPTY : SITE_FILL)
       .style("stroke-opacity", noSize ? 1 : empty ? 0.55 : 0.45)
@@ -372,7 +410,7 @@
     info.style("left", `${shift}px`);
   }
   // idPrefix keeps element ids unique when the controls appear twice, on the page and in the enlarged country view.
-  function renderControls(container, scenarios, activeScenario, onScenarioChange, onMeasureChange, onHighlightChange, onTypeChange, types, coverageNote, idPrefix = "dc-map") {
+  function renderControls(container, scenarios, activeScenario, onScenarioChange, onMeasureChange, onFlagsChange, onTypeChange, types, coverageNote, idPrefix = "dc-map") {
     const controls = d3.select(container).append("div").attr("class", "dc-map-controls");
 
     // The scenario tabs, with a small button that explains the three selections.
@@ -465,38 +503,23 @@
     typeRows.append("input").attr("type", "checkbox").attr("value", (id) => id)
       .on("change", () => onTypeChange(typeOptions.selectAll("input:checked").nodes().map((node) => node.value)));
     typeRows.append("span").text((id) => id.replace(/^./, (letter) => letter.toUpperCase()));
-    const hqControl = options
-      .append("div")
-      .attr("class", "dc-hq-control")
-      .attr("role", "group")
-      .attr("aria-label", "Developer headquarters")
-      .attr("title", "The developer's global headquarters. Domestic means the same country as the project, Other Europe another European country and Outside Europe the rest of the world. A project with several developers can appear in more than one group. " + coverageNote);
-    const hqLabel = hqControl.append("label").attr("class", "dc-hq-label").attr("for", `${idPrefix}-hq`).text("HQ");
-    // The same small info button as for Type, with what the HQ groups mean.
-    hqControl.classed("dc-hq-control-info", true).style("position", "relative").attr("title", null);
-    const hqInfo = hqControl.append("div").attr("class", "dc-type-info").attr("id", `${idPrefix}-hq-info`).attr("role", "dialog")
+    // A small switch that shows the country of each developer's headquarters as a flag on the map.
+    const flagControl = options.append("div").attr("class", "dc-hq-control dc-flag-control").attr("role", "group")
+      .attr("aria-label", "Flags for developer headquarters").style("position", "relative");
+    const flagLabel = flagControl.append("span").attr("class", "dc-hq-label").text("HQ");
+    const flagInfo = flagControl.append("div").attr("class", "dc-type-info").attr("id", `${idPrefix}-hq-info`).attr("role", "dialog")
       .attr("aria-label", "Developer headquarters").attr("hidden", true);
-    hqLabel.append("button").attr("type", "button").attr("class", "dc-info-button").attr("aria-label", "What the HQ groups mean")
+    flagLabel.append("button").attr("type", "button").attr("class", "dc-info-button").attr("aria-label", "What the flags show")
       .attr("aria-expanded", "false").attr("aria-controls", `${idPrefix}-hq-info`).text("i")
-      .on("click", (event) => { event.preventDefault(); event.stopPropagation(); toggleTypeInfo(hqControl); });
-    hqInfo.append("p").text("Filters projects by where their developers have their global headquarters. A project with several developers can appear in more than one group. Unknown headquarters stay unknown." + (coverageNote ? " " + coverageNote : ""));
-    const hqList = hqInfo.append("dl");
-    for (const [label, text] of [["Domestic", "Headquarters in the project's own country."], ["Other Europe", "Headquarters in another European country."], ["Outside Europe", "Headquarters in the rest of the world."]]) {
-      hqList.append("dt").text(label);
-      hqList.append("dd").text(text);
-    }
-    const hqSelect = hqControl
-      .append("select")
-      .attr("id", `${idPrefix}-hq`)
-      .attr("class", "dc-hq-select")
-      .attr("aria-label", "Developer headquarters")
-      .on("change", (event) => onHighlightChange(event.target.value));
-    hqSelect.selectAll("option")
-      .data(HQ_HIGHLIGHTS)
-      .join("option")
-      .attr("value", (item) => item.id)
-      .text((item) => item.label);
-    hqSelect.property("value", "none");
+      .on("click", (event) => { event.preventDefault(); event.stopPropagation(); toggleTypeInfo(flagControl); });
+    flagInfo.append("p").text("Shows the flag of the country where each site's developers have their global headquarters. A site with developers from several countries is split between their flags. Grey means that the headquarters is unknown." + (coverageNote ? " " + coverageNote : ""));
+    const flagButtons = flagControl.append("div").attr("class", "dc-measure-segments").selectAll("button")
+      .data([[false, "Hide"], [true, "Show"]]).join("button").attr("type", "button").attr("class", "dc-measure-button")
+      .attr("data-flags", (d) => String(d[0])).attr("aria-pressed", (d) => String(!d[0])).text((d) => d[1])
+      .on("click", (event, d) => {
+        flagButtons.attr("aria-pressed", (option) => String(option[0] === d[0]));
+        onFlagsChange(d[0]);
+      });
     return scenarioControls;
   }
 
@@ -504,7 +527,7 @@
     const state = shared.get();
     const types = [...new Set(data.projects.flatMap((project) => splitTags(project.type)))].sort((a, b) => a.localeCompare(b));
     renderControls(container, TABS, state.family, value => shared.set({family:value}), value => shared.set({measure:value}),
-      value => shared.set({hq:value}), value => shared.set({type:value}), types, "", idPrefix);
+      value => shared.set({flags:value}), value => shared.set({type:value}), types, "", idPrefix);
     const root = d3.select(container);
     const navbar = document.querySelector("#navbar");
     const observer = new ResizeObserver(() => root.style("--dc-navbar-offset", `${Math.ceil(navbar?.getBoundingClientRect().height || 0)}px`));
@@ -546,7 +569,7 @@
         .attr("aria-pressed", function() { return String(this.dataset.scenario === state.family); });
       placeIndicator();
       root.selectAll("[data-measure]").attr("aria-pressed", function() { return String(this.dataset.measure === state.measure); });
-      root.select(".dc-hq-select").property("value", state.hq);
+      root.selectAll("[data-flags]").attr("aria-pressed", function() { return String((this.dataset.flags === "true") === Boolean(state.flags)); });
       const selected = new Set(state.type);
       root.selectAll(".dc-type-option input").property("checked", function() { return selected.has(this.value); });
       root.select(".dc-type-menu summary").text(selected.size ? selected.size === 1 ? [...selected][0] : `${selected.size} types` : "All types");
@@ -792,9 +815,20 @@
       const total = siteTotal(group, measure);
       const empty = total > 0 && !(value > 0);
       return { ...group, site_value: value, site_total: total, no_size: !(total > 0), empty,
+        flag_keys: showFlags ? siteFlagKeys(group) : null,
         radius: siteRadius(total, measure) * radiusScale,
         inner: value > 0 ? Math.min(siteRadius(total, measure), siteRadius(value, measure)) * radiusScale : 0 };
     });
+    // The most common countries come first, in the key and in the slices. Unknown comes last.
+    lastFlagKeys = [];
+    if (showFlags) {
+      ensureFlagPatterns(phaseG.node());
+      const counts = d3.rollup(sized.flatMap((d) => d.flag_keys), (v) => v.length, (k) => k);
+      const rank = (k) => (k === "unknown" ? -1 : counts.get(k));
+      const order = (a, b) => rank(b) - rank(a) || a.localeCompare(b);
+      sized.forEach((d) => d.flag_keys.sort(order));
+      lastFlagKeys = [...counts.keys()].sort(order);
+    }
     // r is the drawn size. radius is the full circle, used for the layout.
     const points = resolvePhaseOverlaps(sized, width, height, { minPadding: 1, maxShift: 9, overlap: 1 })
       .map((d) => ({ ...d, r: d.radius }))
@@ -817,6 +851,7 @@
           g.append("circle").attr("class", "dc-phase-hit").attr("fill", "transparent").attr("aria-hidden", "true");
           g.append("circle").attr("class", "dc-phase-disc").attr("r", 0);
           styleShare(g.append("path").attr("class", "dc-phase-share"));
+          g.append("g").attr("class", "dc-phase-split");
           return g;
         },
         (update) => update.classed("dc-phase-exiting", false).interrupt("visibility").style("opacity", 1),
@@ -846,7 +881,7 @@
       hover.attr("transform", `translate(${d.xy[0]},${d.xy[1]}) scale(${d.zoomScale || 1})`).style("opacity", 1);
       hover.select(".dc-hover-halo").attr("r", d.r + Math.max(3.5, d.r * 0.3));
       styleRing(hover.select(".dc-hover-disc").attr("r", d.r), d).style("stroke-width", 1.6);
-      hover.select(".dc-hover-share").attr("d", circlePath(innerRadius(d)));
+      hover.select(".dc-hover-share").attr("d", circlePath(innerRadius(d))).style("fill", d.flag_keys ? flagFill(d.flag_keys[0]) : SITE_FILL);
       tip.html("");
       tip.append("strong").text(d.municipality);
       tip.append("span").text(`${statusText(d)}${d.project_count > 1 ? ` · ${d.project_count} projects` : ""}`);
@@ -909,6 +944,23 @@
           return circlePath(this.__inner);
         };
       });
+    // With flags shown, the filled part takes the first flag, and each further country is a slice on top.
+    groups.select("path.dc-phase-share")
+      .style("fill", (d) => (d.flag_keys ? flagFill(d.flag_keys[0]) : SITE_FILL))
+      .style("stroke", (d) => (d.flag_keys ? FLAG_EDGE : SITE_EDGE)).style("stroke-width", showFlags ? 0.6 : 1.1);
+    groups.select("g.dc-phase-split").each(function (d) {
+      const keys = d.flag_keys && d.flag_keys.length > 1 ? d.flag_keys : [];
+      const n = keys.length;
+      const slices = keys.slice(1).map((key, i) => ({ key, a0: (2 * Math.PI * (i + 1)) / n, a1: (2 * Math.PI * (i + 2)) / n }));
+      const r = innerRadius(d);
+      d3.select(this).selectAll("path").data(slices, (s) => s.key).join("path")
+        .style("fill", (s) => flagFill(s.key)).style("stroke", FLAG_EDGE).style("stroke-width", 0.6)
+        .transition().duration(duration).ease(d3.easeCubicInOut)
+        .attrTween("d", function (s) {
+          const ri = d3.interpolate(this.__r ?? 0, r);
+          return (t) => { this.__r = ri(t); return wedgePath(this.__r, s.a0, s.a1); };
+        });
+    });
     // The click area covers the whole outline. Smaller sites lie on top, so they stay clickable in clusters.
     groups.select("circle.dc-phase-hit").attr("r", (d) => Math.max(d.no_size || d.empty ? 4.5 : 7, d.r + 2));
     hideHover();
@@ -1048,33 +1100,54 @@
     }
   }
 
-  // Reference circles side by side, bottom-aligned, with the value below each.
+  // Reference circles drawn inside each other, all resting on the same bottom point.
+  // A thin line runs from the top of each circle to its value on the right.
+  // Each value sits level with the top of its circle when there is room. When two values would
+  // sit too close, they are spread evenly around the circle tops and the lines bend to reach them.
+  // This matters most on a phone, where the circles are small.
   // k is the number of screen pixels per map unit, so the key matches the circles it explains.
-  function drawSizeKey(container, measure, k, vertical = false) {
+  function drawSizeKey(container, measure, k) {
     const scale = SITE_SCALE[measure];
     const format = (value) => value.toLocaleString("en-US", { maximumFractionDigits: 2 });
-    const radii = scale.keys.map((value) => siteRadius(value, measure) * k);
-    const gap = 14, labelHeight = 16;
-    const largest = Math.max(...radii);
-    const rowHeight = Math.max(22, largest * 2 + 8);
-    const h = vertical ? rowHeight * radii.length : largest * 2 + labelHeight + 4;
-    let x = 2;
-    const svg = container.append("svg").attr("class", "dc-site-key-sizes").attr("height", h).attr("aria-hidden", true);
-    scale.keys.forEach((value, i) => {
-      // Each slot is as wide as its circle or its label, whichever is wider, so labels never touch.
-      const probe = svg.append("text").text(`${format(value)} ${scale.unit}`);
-      const textWidth = probe.node().getComputedTextLength ? probe.node().getComputedTextLength() : 44;
-      probe.remove();
-      const r = radii[i], slot = Math.max(r * 2, 44, textWidth + 6);
-      const cx = vertical ? 2 + largest : x + slot / 2;
-      const cy = vertical ? rowHeight * (i + 0.5) : h - labelHeight - r - 2;
-      styleShare(svg.append("circle").attr("cx", cx).attr("cy", cy).attr("r", r), 0.8);
-      const labelX = vertical ? 2 + largest * 2 + 8 : cx;
-      svg.append("text").attr("x", labelX).attr("y", vertical ? cy + 4 : h - 3)
-        .attr("text-anchor", vertical ? "start" : "middle").text(`${format(value)} ${scale.unit}`);
-      x = vertical ? Math.max(x, labelX + textWidth + 2) : x + slot + gap;
+    // Largest first, so the labels run from the top down.
+    const keys = [...scale.keys].sort((a, b) => b - a).map((value) => ({ value, r: siteRadius(value, measure) * k, text: `${format(value)} ${scale.unit}` }));
+    const R = keys[0].r;
+    const gap = 13;
+    const cx = 1 + R;
+    const base = 2 * R;
+    keys.forEach((key) => { key.top = base - 2 * key.r; });
+    // Labels that would overlap are joined into a group, centred on the mean of their circle tops.
+    let groups = keys.map((key) => ({ keys: [key], y: key.top }));
+    for (let i = 1; i < groups.length; i++) {
+      const a = groups[i - 1], b = groups[i];
+      if (a.y + a.keys.length * gap > b.y) {
+        const joined = [...a.keys, ...b.keys];
+        const mean = joined.reduce((sum, key) => sum + key.top, 0) / joined.length;
+        groups.splice(i - 1, 2, { keys: joined, y: mean - (joined.length - 1) * gap / 2 });
+        i = 0;
+      }
+    }
+    groups.forEach((group) => group.keys.forEach((key, j) => { key.y = group.y + j * gap; }));
+    // Room for the text above the first label and below the last one.
+    const top = Math.min(0, keys[0].y - 7);
+    const bottom = Math.max(base, keys.at(-1).y + 5);
+    const h = bottom - top + 2;
+    const bend = cx + R + 3, labelX = bend + 9;
+    const svg = container.append("svg").attr("class", "dc-site-key-sizes dc-site-key-nested").attr("height", h).attr("aria-hidden", true);
+    const g = svg.append("g").attr("transform", `translate(0,${1 - top})`);
+    keys.forEach((key) => {
+      g.append("circle").attr("cx", cx).attr("cy", base - key.r).attr("r", key.r)
+        .style("fill", "none").style("stroke", "var(--dc-muted)").style("stroke-width", 0.9);
     });
-    svg.attr("width", vertical ? x : x - gap + 2);
+    let width = labelX;
+    keys.forEach((key) => {
+      g.append("path").attr("d", `M${cx},${key.top}H${bend}L${bend + 5},${key.y}H${labelX - 3}`)
+        .style("fill", "none").style("stroke", "var(--dc-muted)").style("stroke-width", 0.6).style("stroke-opacity", 0.8);
+      const text = g.append("text").attr("x", labelX).attr("y", key.y + 4).text(key.text);
+      const w = text.node().getComputedTextLength ? text.node().getComputedTextLength() : 50;
+      width = Math.max(width, labelX + w + 2);
+    });
+    svg.attr("width", Math.ceil(width));
     return svg;
   }
 
@@ -1095,9 +1168,10 @@
       const w = Math.ceil(text_.node().getComputedTextLength ? text_.node().getComputedTextLength() : 200);
       svg.attr("width", symbolWidth + 10 + w);
     };
-    item((g) => styleShare(g.append("path").attr("d", circlePath(iconRadius * 0.62)), 0.8),
+    const keyFill = showFlags ? "#7d868c" : SITE_FILL;
+    item((g) => styleShare(g.append("path").attr("d", circlePath(iconRadius * 0.62)), 0.8).style("fill", keyFill),
       iconRadius * 2, where.charAt(0).toUpperCase() + where.slice(1));
-    item((g) => styleRing(g.append("circle").attr("r", iconRadius), {}), iconRadius * 2, "All announced at the site");
+    item((g) => styleRing(g.append("circle").attr("r", iconRadius), {}).style("fill", keyFill).style("stroke", keyFill), iconRadius * 2, "All announced at the site");
     item((g) => styleRing(g.append("circle").attr("r", SITE_RING_RADIUS * k), { no_size: true }), iconRadius * 2, "No stated size");
   }
 
@@ -1118,6 +1192,19 @@
     const mobileScale = root.classed("dc-map-compact") ? MOBILE_SITE_SCALE : 1;
     drawSizeKey(legend, measure, k * mobileScale);
     drawSymbolKey(legend, k * mobileScale, 7 * mobileScale, tab, year);
+    if (showFlags && lastFlagKeys.length) drawFlagKey(legend);
+  }
+
+  // The countries on the map, each with its flag, in the same order as the slices.
+  function drawFlagKey(container) {
+    const key = container.append("div").attr("class", "dc-flag-key");
+    key.append("div").attr("class", "dc-flag-key-title").text("Developer's headquarters");
+    for (const code of lastFlagKeys) {
+      const row = key.append("div").attr("class", "dc-flag-key-row");
+      if (code === "unknown") row.append("span").attr("class", "dc-flag dc-flag-unknown").attr("aria-hidden", "true").style("background", FLAG_UNKNOWN);
+      else row.html(flagHtml(code));
+      row.append("span").text(code === "unknown" ? "Unknown" : regionName(code));
+    }
   }
 
 
@@ -1152,7 +1239,7 @@
     const typeText = selectedTypes.length ? ` for ${selectedTypes.join(" or ")} projects` : "";
     if (year) return `Modelled ${what} in operation in ${year} in ${label}${typeText}${hqText}, at the upper value. Grey shows all announced capacity at the site.`;
     const size = `${kind} ${what} per site${typeText}${hqText}, at the upper value.`;
-    return tab === "announced" ? size : `${size} Blue shows how much is included in ${label}.`;
+    return tab === "announced" ? size : `${size} ${showFlags ? "The filled part" : "Blue"} shows how much is included in ${label}.`;
   }
 
 
@@ -1559,7 +1646,7 @@
         .classed("dc-map-headline-current", (d) => d.key === `${tab}:${measure}`)
         .attr("aria-hidden", (d) => (d.key === `${tab}:${measure}` ? null : "true"));
     }
-    const unsubscribe = shared.subscribe(state => { tab = state.family;measure = state.measure;hq = state.hq;type = state.type;render(); });
+    const unsubscribe = shared.subscribe(state => { tab = state.family;measure = state.measure;hq = state.hq;type = state.type;showFlags = Boolean(state.flags);render(); });
     return { setTimeline(value) { setTimeline(value); render(); }, disconnect() {backgroundAbort.abort();sizeObserver?.disconnect();unsubscribe();global.removeEventListener("resize", onResize);root.selectAll("*").remove();} };
   }
   const api = { flagHtml, COUNTRY_OFFSETS, ZONE_ANCHORS, mapProjection, applyMapZoom, mount, mountControls, matchesHq, matchesType, gwRange, highlightGroups, mapState, mapRows, projectClasses, trackerView, capacityLabel, circleText, consumptionFor, shareLabel, CLASSES, CLASS_LABELS, CLASS_TEXT, TABS, DEFAULT_MEASURE };
