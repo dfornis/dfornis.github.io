@@ -2055,8 +2055,30 @@ const DCSound = (() => {
 const DCLife = (() => {
   let still = false;
   try { still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
-  const strip = () => { if (still) document.querySelectorAll('symbol .pl-a, defs .pl-a').forEach((a) => a.remove()); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', strip); else strip();
+  // Reduced motion keeps the small, slow movements (blinks, breathing, talking, card art) and drops the bigger gestures:
+  // Sten's glasses, Jai's comb and Märta's cup
+  const strip = () => { if (still) document.querySelectorAll('.pl-gl .pl-a, .pl-hand .pl-a, .pl-comb .pl-a, .pl-cup .pl-a').forEach((a) => a.remove()); };
+  // Some browsers (seen on iPhone) do not run the animation clock of a hidden 0×0 svg. The portraits and the level-card
+  // art live in such svgs. If a clock has not moved after a second, drive it from here.
+  const drive = () => {
+    const svgs = [...document.querySelectorAll('svg[width="0"]')].filter((v) => v.querySelector('.pl-a') && typeof v.getCurrentTime === 'function');
+    if (!svgs.length) return;
+    const t0 = svgs.map((v) => v.getCurrentTime());
+    setTimeout(() => {
+      const stuck = svgs.filter((v, i) => v.getCurrentTime() - t0[i] < 0.3);
+      if (!stuck.length) return;
+      stuck.forEach((v) => { try { v.unpauseAnimations(); } catch (e) {} });
+      const base = performance.now() / 1000 - stuck[0].getCurrentTime();
+      let last = 0;
+      const step = (now) => {
+        if (now - last > 45) { last = now; const t = now / 1000 - base; stuck.forEach((v) => { try { v.setCurrentTime(t); } catch (e) {} }); }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, 1200);
+  };
+  const go = () => { strip(); drive(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   return { still };
 })();
 const MIS_H2 = { elMW: 50, fcMW: 50, days: 10, effEl: 0.637, effFc: 0.5, sellAbove: 60, buildHours: 336, costEl: 204280, costFc: 251968, costStore: 157 * 3 };
@@ -5673,7 +5695,7 @@ class Component extends DCLogic {
         longest: lines.reduce((a, b) => (b.length > a.length ? b : a), ''),
         next: () => { if (!done) { clearInterval(this._ceoT); this._ceoT = null; this.setState({ ceoN: line.length, ceoMouth: false }); } else if (!last) this.ceoStart(i + 1); },
         skip: () => {},
-        breath: DCLife.still ? '0,0;0,0;0,0' : '0,0;0,-3.4;0,0'
+        breath: '0,0;0,-3.4;0,0'
       };
     }
     DCSound.music(!!out.modal.intro);
@@ -5881,7 +5903,7 @@ class Component extends DCLogic {
         { key: 'ren', name: 'Renewables', rule: r80, text: (calm ? 'Over the year, your own wind and solar must make 80 % of what you use.' : 'Cover 80 % of use with your own wind and solar, hour by hour.') + ' You cannot build gas or nuclear.', counts: 'ren' },
         { key: 'off', name: 'Off-grid', rule: 'No grid', text: 'No grid connection. Your own plants must power the hall every hour. No policy to meet.', counts: 'any' }
       ].map((l) => {
-        l.motion = DCLife.still ? 'none' : 'inline'; l.sun = DCLife.still ? '17;17;17' : '15;19;15';
+        l.motion = 'inline'; l.sun = '15;19;15';
         const matching = l.key === 'off' ? 'none' : calm ? 'annual' : 'hourly';
         return Object.assign(l, { cls: 'lvcard lv-' + l.key, is_all: l.key === 'all', is_fossil: l.key === 'fossil', is_ren: l.key === 'ren', is_off: l.key === 'off', share: 80, matching, icls: 'mi mi-' + (l.key === 'off' ? 'off' : l.counts), pick: () => set({ matching, counts: l.counts, share: 80, level: l.name + (l.key !== 'off' && calm ? ' (over the year)' : ''), lvlKey: l.key, modal: { kind: 'who' } }) });
       });
