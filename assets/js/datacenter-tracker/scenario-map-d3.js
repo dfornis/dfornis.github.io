@@ -14,6 +14,13 @@
   // equal slices, one flag each. A project without a known headquarters adds a grey slice. The ring around
   // the filled part is grey. The flag images are FLAG_SVGS further down.
   let showFlags = false;
+  // A country picked in the flag key. Only sites with that country keep their filled part. It changes the map
+  // only, not the totals.
+  let flagFocus = null;
+  let redrawMap = null;
+  const focusHit = (d) => !flagFocus || Boolean(d.flag_keys && d.flag_keys.includes(flagFocus));
+  let lastKeyFill = null;
+  const KEY_GREY = "#7d868c";
   let lastFlagKeys = [];
   const FLAG_UNKNOWN = "#c4beb5";
   const FLAG_EDGE = "#56636a";
@@ -27,6 +34,9 @@
     }
     if (!keys.size) keys.add("unknown");
     return [...keys];
+  }
+  function computedSiteFill(node) {
+    return (node && global.getComputedStyle?.(node).getPropertyValue("--dc-site").trim()) || SITE_FILL;
   }
   function flagFill(key) {
     return FLAG_SVGS[key] ? `url(#dc-flagfill-${key})` : FLAG_UNKNOWN;
@@ -106,14 +116,14 @@
   // A site with nothing included keeps its ring in grey. A site without a stated size is a small dashed ring.
   const RING_EMPTY = "#8b969c";
   const RING_NO_SIZE = "#8b969c";
-  function styleRing(sel, d) {
+  function styleRing(sel, d, siteFill = SITE_FILL) {
     const noSize = d.no_size, empty = !noSize && d.empty;
     // A ring with a disc inside has a faint fill in the same blue. A ring with nothing inside is a grey outline only.
     // With flags shown, the ring is grey, so the colours on the map are the flags only.
     if (d.flag_keys && !noSize) return sel.style("fill", RING_EMPTY).style("fill-opacity", empty ? 0.08 : 0.14)
       .style("stroke", RING_EMPTY).style("stroke-opacity", empty ? 0.75 : 0.6).style("stroke-width", 0.9).style("stroke-dasharray", null);
-    return sel.style("fill", noSize || empty ? "none" : SITE_FILL).style("fill-opacity", noSize || empty ? 0 : 0.1)
-      .style("stroke", noSize ? RING_NO_SIZE : empty ? RING_EMPTY : SITE_FILL)
+    return sel.style("fill", noSize || empty ? "none" : siteFill).style("fill-opacity", noSize || empty ? 0 : 0.1)
+      .style("stroke", noSize ? RING_NO_SIZE : empty ? RING_EMPTY : siteFill)
       .style("stroke-opacity", noSize ? 1 : empty ? 0.55 : 0.45)
       .style("stroke-width", noSize ? 0.9 : 0.7).style("stroke-dasharray", noSize ? "1.5 1.2" : null);
   }
@@ -506,7 +516,8 @@
     // A small switch that shows the country of each developer's headquarters as a flag on the map.
     const flagControl = options.append("div").attr("class", "dc-hq-control dc-flag-control").attr("role", "group")
       .attr("aria-label", "Flags for developer headquarters").style("position", "relative");
-    const flagLabel = flagControl.append("span").attr("class", "dc-hq-label").text("HQ");
+    // The label says Country. The key below the map says that the flags show headquarters.
+    const flagLabel = flagControl.append("span").attr("class", "dc-hq-label").text("Country");
     const flagInfo = flagControl.append("div").attr("class", "dc-type-info").attr("id", `${idPrefix}-hq-info`).attr("role", "dialog")
       .attr("aria-label", "Developer headquarters").attr("hidden", true);
     flagLabel.append("button").attr("type", "button").attr("class", "dc-info-button").attr("aria-label", "What the flags show")
@@ -821,6 +832,7 @@
     });
     // The most common countries come first, in the key and in the slices. Unknown comes last.
     lastFlagKeys = [];
+    if (!showFlags) flagFocus = null;
     if (showFlags) {
       ensureFlagPatterns(phaseG.node());
       const counts = d3.rollup(sized.flatMap((d) => d.flag_keys), (v) => v.length, (k) => k);
@@ -828,6 +840,7 @@
       const order = (a, b) => rank(b) - rank(a) || a.localeCompare(b);
       sized.forEach((d) => d.flag_keys.sort(order));
       lastFlagKeys = [...counts.keys()].sort(order);
+      if (flagFocus && !lastFlagKeys.includes(flagFocus)) flagFocus = null;
     }
     // r is the drawn size. radius is the full circle, used for the layout.
     const points = resolvePhaseOverlaps(sized, width, height, { minPadding: 1, maxShift: 9, overlap: 1 })
@@ -851,7 +864,7 @@
           g.append("circle").attr("class", "dc-phase-hit").attr("fill", "transparent").attr("aria-hidden", "true");
           g.append("circle").attr("class", "dc-phase-disc").attr("r", 0);
           styleShare(g.append("path").attr("class", "dc-phase-share"));
-          g.append("g").attr("class", "dc-phase-split");
+          g.append("g").attr("class", "dc-phase-flags").style("opacity", 0);
           return g;
         },
         (update) => update.classed("dc-phase-exiting", false).interrupt("visibility").style("opacity", 1),
@@ -881,7 +894,8 @@
       hover.attr("transform", `translate(${d.xy[0]},${d.xy[1]}) scale(${d.zoomScale || 1})`).style("opacity", 1);
       hover.select(".dc-hover-halo").attr("r", d.r + Math.max(3.5, d.r * 0.3));
       styleRing(hover.select(".dc-hover-disc").attr("r", d.r), d).style("stroke-width", 1.6);
-      hover.select(".dc-hover-share").attr("d", circlePath(innerRadius(d))).style("fill", d.flag_keys ? flagFill(d.flag_keys[0]) : SITE_FILL);
+      hover.select(".dc-hover-share").attr("d", circlePath(innerRadius(d))).style("fill", d.flag_keys ? flagFill(d.flag_keys[0]) : SITE_FILL)
+        .style("opacity", focusHit(d) ? 1 : 0);
       tip.html("");
       tip.append("strong").text(d.municipality);
       tip.append("span").text(`${statusText(d)}${d.project_count > 1 ? ` · ${d.project_count} projects` : ""}`);
@@ -932,7 +946,16 @@
     groups.order();
     hover.raise();
     // The disc keeps its current opacity until the transition moves it, so a dot fades as it grows.
-    groups.select("circle.dc-phase-disc").each(function (d) { styleRing(d3.select(this), d); })
+    const blue = computedSiteFill(phaseG.node());
+    groups.select("circle.dc-phase-disc").each(function (d) {
+      if (!duration) { styleRing(d3.select(this), d); return; }
+      // The transition starts from the colour on screen. A CSS variable cannot be faded from.
+      const shown = global.getComputedStyle(this);
+      this.style.fill = shown.fill;
+      this.style.stroke = shown.stroke;
+      styleRing(d3.select(this).transition("look").duration(duration).ease(d3.easeCubicInOut), d, blue)
+        .on("end", function () { styleRing(d3.select(this), d); });
+    })
       .transition().duration(duration).ease(d3.easeCubicInOut).attr("r", (d) => d.r);
     groups.select("path.dc-phase-share")
       .transition().duration(duration).ease(d3.easeCubicInOut)
@@ -944,23 +967,27 @@
           return circlePath(this.__inner);
         };
       });
-    // With flags shown, the filled part takes the first flag, and each further country is a slice on top.
-    groups.select("path.dc-phase-share")
-      .style("fill", (d) => (d.flag_keys ? flagFill(d.flag_keys[0]) : SITE_FILL))
-      .style("stroke", (d) => (d.flag_keys ? FLAG_EDGE : SITE_EDGE)).style("stroke-width", showFlags ? 0.6 : 1.1);
-    groups.select("g.dc-phase-split").each(function (d) {
-      const keys = d.flag_keys && d.flag_keys.length > 1 ? d.flag_keys : [];
-      const n = keys.length;
-      const slices = keys.slice(1).map((key, i) => ({ key, a0: (2 * Math.PI * (i + 1)) / n, a1: (2 * Math.PI * (i + 2)) / n }));
+    // With flags shown, the filled part shows the flags: one flag, or one equal slice per country. The flags lie
+    // over the blue disc and fade in and out, so turning them on or off is a soft change. While they fade out,
+    // they keep their last look.
+    groups.select("g.dc-phase-flags").each(function (d) {
+      const layer = d3.select(this);
+      layer.transition("flags").duration(duration).ease(d3.easeCubicInOut).style("opacity", d.flag_keys && focusHit(d) ? 1 : 0);
+      if (!d.flag_keys) return;
+      const n = d.flag_keys.length;
+      const parts = d.flag_keys.map((key, i) => ({ key, n, a0: (2 * Math.PI * i) / n, a1: (2 * Math.PI * (i + 1)) / n }));
       const r = innerRadius(d);
-      d3.select(this).selectAll("path").data(slices, (s) => s.key).join("path")
-        .style("fill", (s) => flagFill(s.key)).style("stroke", FLAG_EDGE).style("stroke-width", 0.6)
+      layer.selectAll("path").data(parts, (part) => `${part.n}:${part.key}`).join("path")
+        .style("fill", (part) => flagFill(part.key)).style("stroke", FLAG_EDGE).style("stroke-width", 0.6)
         .transition().duration(duration).ease(d3.easeCubicInOut)
-        .attrTween("d", function (s) {
+        .attrTween("d", function (part) {
           const ri = d3.interpolate(this.__r ?? 0, r);
-          return (t) => { this.__r = ri(t); return wedgePath(this.__r, s.a0, s.a1); };
+          return (t) => { this.__r = ri(t); return part.n === 1 ? circlePath(this.__r) : wedgePath(this.__r, part.a0, part.a1); };
         });
     });
+    // With a country picked, the other sites lose their filled part and keep only the grey ring.
+    groups.select("path.dc-phase-share").transition("focus").duration(duration).ease(d3.easeCubicInOut)
+      .style("opacity", (d) => (focusHit(d) ? 1 : 0));
     // The click area covers the whole outline. Smaller sites lie on top, so they stay clickable in clusters.
     groups.select("circle.dc-phase-hit").attr("r", (d) => Math.max(d.no_size || d.empty ? 4.5 : 7, d.r + 2));
     hideHover();
@@ -1022,11 +1049,13 @@
   // page needs no separate files. Unchanged copies of the flags/1x1 images of flag-icons, with whitespace removed.
   const FLAG_SVGS = {
       "CA": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#fff\" d=\"M81.1 0h362.3v512H81.1z\"/><path fill=\"#d52b1e\" d=\"M-100 0H81.1v512H-100zm543.4 0h181.1v512H443.4zM135.3 247.4l-14 4.8 65.4 57.5c5 14.8-1.7 19.1-6 26.9l71-9-1.8 71.5 14.8-.5-3.3-70.9 71.2 8.4c-4.4-9.3-8.3-14.2-4.3-29l65.4-54.5-11.4-4.1c-9.4-7.3 4-34.8 6-52.2 0 0-38.1 13.1-40.6 6.2l-9.9-18.5-34.6 38c-3.8 1-5.4-.6-6.3-3.8l16-79.7-25.4 14.3q-3.3 1.3-5.6-2.4l-24.5-49-25.2 50.9q-3 2.7-5.4.8l-24.2-13.6 14.5 79.2c-1.1 3-3.9 4-7.1 2.3l-33.3-37.8c-4.3 7-7.3 18.4-13 21-5.7 2.3-25-4.9-37.9-7.7 4.4 15.9 18.2 42.3 9.5 51z\"/></svg>",
+      "CH": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><g fill-rule=\"evenodd\" stroke-width=\"1pt\"><path fill=\"red\" d=\"M0 0h512v512H0z\"/><g fill=\"#fff\"><path d=\"M96 208h320v96H96z\"/><path d=\"M208 96h96v320h-96z\"/></g></g></svg>",
       "DE": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#fc0\" d=\"M0 341.3h512V512H0z\"/><path fill=\"#000001\" d=\"M0 0h512v170.7H0z\"/><path fill=\"red\" d=\"M0 170.7h512v170.6H0z\"/></svg>",
       "DK": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#c8102e\" d=\"M0 0h512.1v512H0z\"/><path fill=\"#fff\" d=\"M144 0h73.1v512H144z\"/><path fill=\"#fff\" d=\"M0 219.4h512.1v73.2H0z\"/></svg>",
       "FI": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#fff\" d=\"M0 0h512v512H0z\"/><path fill=\"#002f6c\" d=\"M0 186.2h512v139.6H0z\"/><path fill=\"#002f6c\" d=\"M123.2 0h139.6v512H123.1z\"/></svg>",
       "FR": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#fff\" d=\"M0 0h512v512H0z\"/><path fill=\"#000091\" d=\"M0 0h170.7v512H0z\"/><path fill=\"#e1000f\" d=\"M341.3 0H512v512H341.3z\"/></svg>",
       "GB": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#012169\" d=\"M0 0h512v512H0z\"/><path fill=\"#FFF\" d=\"M512 0v64L322 256l190 187v69h-67L254 324 68 512H0v-68l186-187L0 74V0h62l192 188L440 0z\"/><path fill=\"#C8102E\" d=\"m184 324 11 34L42 512H0v-3zm124-12 54 8 150 147v45zM512 0 320 196l-4-44L466 0zM0 1l193 189-59-8L0 49z\"/><path fill=\"#FFF\" d=\"M176 0v512h160V0zM0 176v160h512V176z\"/><path fill=\"#C8102E\" d=\"M0 208v96h512v-96zM208 0v512h96V0z\"/></svg>",
+      "HK": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 512 512\"><path fill=\"#EC1B2E\" d=\"M0 0h512v512H0\"/><path id=\"hk-a\" fill=\"#fff\" d=\"M282.3 119.2C203 114 166.6 218 241.6 256.4 215.6 234 221 201 231.5 184l1.9 1c-13.8 23.6-11.2 52.8 11 71-12.6-12.2-9.4-39 12.2-48.8s23.6-39.3 16.4-49.1q-14.7-25.6 9.3-39zM243.9 180l-4.7 7.4-1.8-8.6-8.6-2.3 7.8-4.3-.6-9 6.5 6.2 8.3-3.3-3.7 8 5.6 6.9z\"/><use xlink:href=\"#hk-a\" transform=\"rotate(72 248.5 259.5)\"/><use xlink:href=\"#hk-a\" transform=\"rotate(144 248.5 259.5)\"/><use xlink:href=\"#hk-a\" transform=\"rotate(216 248.5 259.5)\"/><use xlink:href=\"#hk-a\" transform=\"rotate(288 248.5 259.5)\"/></svg>",
       "IS": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><defs><clipPath id=\"is-a\"><path fill-opacity=\".7\" d=\"M85.4 0h486v486h-486z\"/></clipPath></defs><g fill-rule=\"evenodd\" stroke-width=\"0\" clip-path=\"url(#is-a)\" transform=\"translate(-90)scale(1.0535)\"><path fill=\"#003897\" d=\"M0 0h675v486H0z\"/><path fill=\"#fff\" d=\"M0 189h189V0h108v189h378v108H297v189H189V297H0z\"/><path fill=\"#d72828\" d=\"M0 216h216V0h54v216h405v54H270v216h-54V270H0z\"/></g></svg>",
       "NL": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#ae1c28\" d=\"M0 0h512v170.7H0z\"/><path fill=\"#fff\" d=\"M0 170.7h512v170.6H0z\"/><path fill=\"#21468b\" d=\"M0 341.3h512V512H0z\"/></svg>",
       "NO": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#ed2939\" d=\"M0 0h512v512H0z\"/><path fill=\"#fff\" d=\"M128 0h128v512H128z\"/><path fill=\"#fff\" d=\"M0 192h512v128H0z\"/><path fill=\"#002664\" d=\"M160 0h64v512h-64z\"/><path fill=\"#002664\" d=\"M0 224h512v64H0z\"/></svg>",
@@ -1168,10 +1197,28 @@
       const w = Math.ceil(text_.node().getComputedTextLength ? text_.node().getComputedTextLength() : 200);
       svg.attr("width", symbolWidth + 10 + w);
     };
-    const keyFill = showFlags ? "#7d868c" : SITE_FILL;
-    item((g) => styleShare(g.append("path").attr("d", circlePath(iconRadius * 0.62)), 0.8).style("fill", keyFill),
+    // The two symbols turn grey when flags are shown, and blue again when they are hidden. The change is soft.
+    const keyFill = showFlags ? KEY_GREY : SITE_FILL;
+    const target = showFlags ? KEY_GREY : computedSiteFill(group.node());
+    const fade = (sel) => {
+      const start = lastKeyFill ?? target;
+      sel.style("fill", start).style("stroke", null);
+      if (start !== target && !prefersReducedMotion()) sel.transition().duration(520).ease(d3.easeCubicInOut).style("fill", target)
+        .on("end", function () { d3.select(this).style("fill", keyFill); });
+      else sel.style("fill", keyFill);
+    };
+    item((g) => fade(styleShare(g.append("path").attr("d", circlePath(iconRadius * 0.62)), 0.8)),
       iconRadius * 2, where.charAt(0).toUpperCase() + where.slice(1));
-    item((g) => styleRing(g.append("circle").attr("r", iconRadius), {}).style("fill", keyFill).style("stroke", keyFill), iconRadius * 2, "All announced at the site");
+    item((g) => {
+      const ring = styleRing(g.append("circle").attr("r", iconRadius), {});
+      fade(ring);
+      const start = lastKeyFill ?? target;
+      ring.style("stroke", start);
+      if (start !== target && !prefersReducedMotion()) ring.transition("stroke").duration(520).ease(d3.easeCubicInOut).style("stroke", target)
+        .on("end", function () { d3.select(this).style("stroke", keyFill); });
+      else ring.style("stroke", keyFill);
+    }, iconRadius * 2, "All announced at the site");
+    lastKeyFill = target;
     item((g) => styleRing(g.append("circle").attr("r", SITE_RING_RADIUS * k), { no_size: true }), iconRadius * 2, "No stated size");
   }
 
@@ -1185,26 +1232,52 @@
     // The key occupies the empty lower right corner, without a separate surface.
     const host = root.select(".dc-scenario-svg-wrap");
     const legend = (host.empty() ? root : host).selectAll(".dc-map-scale").data([null]).join("div").attr("class", "dc-map-scale dc-site-key");
-    legend.selectAll("*").remove();
+    // Everything but the flag key is drawn again. The flag key stays, so it can open and close softly.
+    legend.selectAll(":scope > :not(.dc-flag-key)").remove();
     // The map is drawn in a 760-unit viewBox and scaled to the page. The key uses the same scale.
     const mapSvg = root.select(".dc-scenario-svg").node();
     const k = mapSvg && mapSvg.getBoundingClientRect().width ? mapSvg.getBoundingClientRect().width / 760 : 1;
     const mobileScale = root.classed("dc-map-compact") ? MOBILE_SITE_SCALE : 1;
     drawSizeKey(legend, measure, k * mobileScale);
     drawSymbolKey(legend, k * mobileScale, 7 * mobileScale, tab, year);
-    if (showFlags && lastFlagKeys.length) drawFlagKey(legend);
+    // The new parts go before the flag key. The flag key itself is never moved, since moving it would cut
+    // its opening or closing short.
+    const flagKey = legend.select(":scope > .dc-flag-key").node();
+    if (flagKey) for (const child of [...legend.node().children]) if (child !== flagKey) legend.node().insertBefore(child, flagKey);
+    updateFlagKey(legend);
   }
 
-  // The countries on the map, each with its flag, in the same order as the slices.
-  function drawFlagKey(container) {
-    const key = container.append("div").attr("class", "dc-flag-key");
-    key.append("div").attr("class", "dc-flag-key-title").text("Developer's headquarters");
-    for (const code of lastFlagKeys) {
-      const row = key.append("div").attr("class", "dc-flag-key-row");
-      if (code === "unknown") row.append("span").attr("class", "dc-flag dc-flag-unknown").attr("aria-hidden", "true").style("background", FLAG_UNKNOWN);
-      else row.html(flagHtml(code));
-      row.append("span").text(code === "unknown" ? "Unknown" : regionName(code));
+  // The countries on the map, each with its flag, in the same order as the slices. The key is made the first
+  // time flags are shown and then stays. It opens and closes with a CSS transition, and keeps its rows while
+  // it closes.
+  function updateFlagKey(legend) {
+    let key = legend.select(".dc-flag-key");
+    const open = showFlags && lastFlagKeys.length > 0;
+    if (key.empty()) {
+      if (!open) return;
+      key = legend.append("div").attr("class", "dc-flag-key");
+      key.append("div").attr("class", "dc-flag-key-inner");
+      key.node().getBoundingClientRect();
     }
+    if (open) {
+      const inner = key.select(".dc-flag-key-inner");
+      inner.selectAll("*").remove();
+      inner.append("div").attr("class", "dc-flag-key-title").text("Developer's headquarters");
+      inner.append("div").attr("class", "dc-flag-key-hint").text(flagFocus ? "Select the country again to show all." : "Select a country to show only its sites.");
+      const pick = (code) => { flagFocus = flagFocus === code ? null : code; redrawMap?.(); };
+      for (const code of lastFlagKeys) {
+        const name = code === "unknown" ? "Unknown" : regionName(code);
+        const row = inner.append("div").attr("class", "dc-flag-key-row").attr("role", "button").attr("tabindex", 0)
+          .attr("aria-pressed", String(flagFocus === code)).attr("aria-label", `Show only sites with headquarters: ${name}`)
+          .classed("dc-flag-key-dim", Boolean(flagFocus) && flagFocus !== code)
+          .on("click", () => pick(code))
+          .on("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); pick(code); } });
+        if (code === "unknown") row.append("span").attr("class", "dc-flag dc-flag-unknown").attr("aria-hidden", "true").style("background", FLAG_UNKNOWN);
+        else row.html(flagHtml(code));
+        row.append("span").text(name);
+      }
+    }
+    key.classed("dc-flag-key-open", open).attr("aria-hidden", open ? null : "true");
   }
 
 
@@ -1642,9 +1715,25 @@
       // The text above the map says what a circle shows.
       renderMapLegend(root, measure, tab, year);
       const variants = TABS.flatMap((item) => ["mw", "twh"].map((m) => ({ key: `${item.id}:${m}`, text: circleText(item.id, m, hq, type, year) })));
-      headlineNode.selectAll("p").data(variants, (d) => d.key).join("p").text((d) => d.text)
+      // The current line fades out and in when its text changes, as when flags are turned on or off.
+      headlineNode.selectAll("p").data(variants, (d) => d.key).join("p")
+        .each(function (d) {
+          const line = d3.select(this);
+          if (this.__text === d.text) return;
+          const soft = this.__text !== undefined && d.key === `${tab}:${measure}` && this.classList.contains("dc-map-headline-current") && !prefersReducedMotion();
+          this.__text = d.text;
+          if (!soft) { line.interrupt().style("opacity", null).text(d.text); return; }
+          line.interrupt().transition().duration(200).style("opacity", 0)
+            .on("end", () => line.text(d.text).transition().duration(320).style("opacity", 1));
+        })
         .classed("dc-map-headline-current", (d) => d.key === `${tab}:${measure}`)
         .attr("aria-hidden", (d) => (d.key === `${tab}:${measure}` ? null : "true"));
+    }
+    redrawMap = () => { render(); legendFocusBack(); };
+    // After a redraw from the key, focus returns to the row that was clicked, so the keyboard keeps its place.
+    function legendFocusBack() {
+      const row = root.select(`.dc-flag-key-row[aria-pressed="true"]`).node() || root.select(".dc-flag-key-row").node();
+      if (row && global.document.activeElement === global.document.body) row.focus({ preventScroll: true });
     }
     const unsubscribe = shared.subscribe(state => { tab = state.family;measure = state.measure;hq = state.hq;type = state.type;showFlags = Boolean(state.flags);render(); });
     return { setTimeline(value) { setTimeline(value); render(); }, disconnect() {backgroundAbort.abort();sizeObserver?.disconnect();unsubscribe();global.removeEventListener("resize", onResize);root.selectAll("*").remove();} };

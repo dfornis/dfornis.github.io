@@ -949,11 +949,28 @@ html[data-theme="dark"] #dc-tracker { --dc-site: #a9c4d6; --dc-site-edge: #1c1c1
 
 /* The HQ switch is as narrow as its two buttons, so the three controls fit on one row on a phone. */
 :is(#dc-scenario-map, #dc-shared-controls) .dc-flag-control { width: auto; }
-/* The key to the flags, below the other symbols. On a phone the countries wrap into rows. */
-#dc-scenario-map .dc-flag-key { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; margin-top: 0.4rem;
+/* The key to the flags, below the other symbols. It opens and closes softly. On a phone the countries wrap into rows. */
+#dc-scenario-map .dc-flag-key { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 520ms ease, opacity 520ms ease; }
+#dc-scenario-map .dc-flag-key.dc-flag-key-open { grid-template-rows: 1fr; opacity: 1; }
+#dc-scenario-map .dc-flag-key-inner { min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem;
   font: 12px/1.4 "Avenir Next", "Helvetica Neue", Arial, sans-serif; color: var(--dc-muted); }
-#dc-scenario-map .dc-flag-key-title { font-weight: 600; }
-#dc-scenario-map .dc-flag-key-row { display: flex; align-items: center; gap: 0.4rem; }
+/* The space above the title is inside the part that closes, so a closed key takes no height. */
+#dc-scenario-map .dc-flag-key-title { font-weight: 600; padding-top: 0.4rem; }
+#dc-scenario-map .dc-flag-key-hint { font-size: 11px; }
+#dc-scenario-map .dc-flag-key-row { display: flex; align-items: center; gap: 0.4rem; border-radius: 4px; cursor: default; transition: opacity 200ms ease; }
+#dc-scenario-map .dc-flag-key-row:hover span:last-child { color: var(--dc-ink); }
+#dc-scenario-map .dc-flag-key-row:focus-visible { outline: 2px solid var(--dc-blue); outline-offset: 2px; }
+#dc-scenario-map .dc-flag-key-row.dc-flag-key-dim { opacity: 0.4; }
+#dc-scenario-map.dc-map-compact .dc-flag-key-hint { flex-basis: 100%; text-align: center; }
 #dc-scenario-map .dc-flag-key-row .dc-flag { margin: 0; }
-#dc-scenario-map.dc-map-compact .dc-flag-key { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.3rem 0.9rem; }
+#dc-scenario-map.dc-map-compact .dc-flag-key { flex-basis: 100%; }
+#dc-scenario-map.dc-map-compact .dc-flag-key-inner { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.3rem 0.9rem; }
 #dc-scenario-map.dc-map-compact .dc-flag-key-title { flex-basis: 100%; text-align: center; }
+@media (prefers-reduced-motion: reduce) { #dc-scenario-map .dc-flag-key { transition: none; } }
+/* On a phone the explanation boxes under Type and Country open below the row of controls, across its width,
+   so they stay on the screen. */
+@media (max-width: 600px) {
+  :is(#dc-scenario-map, #dc-shared-controls) .dc-map-options { position: relative; }
+  :is(#dc-scenario-map, #dc-shared-controls) .dc-map-options :is(.dc-type-control, .dc-hq-control) { position: static !important; }
+  :is(#dc-scenario-map, #dc-shared-controls) .dc-map-options .dc-type-info { left: 1rem; right: 1rem; top: 100%; width: auto; max-width: none; margin-top: 0.3rem; }
+}
