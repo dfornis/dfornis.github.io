@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Blog · Design preview</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; background: #f5f0e8; color: #1a1a1a; font: 300 1rem/1.5 Roboto, "Helvetica Neue", system-ui, sans-serif; }
+      .container { width: 100%; max-width: 930px; margin-inline: auto; padding-inline: 15px; }
+      h1, h2 { margin: 0 0 .5rem; font-weight: 300; line-height: 1.2; }
+      h1 { font-size: 2.5rem; }
+      h2 { font-size: 2rem; }
+      p { margin: 0 0 1rem; }
+      a { text-decoration: none; }
+      a:focus-visible { outline: 2px solid #28587c; outline-offset: 3px; }
+      strong { font-weight: 500; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      body > header { position: sticky; top: 0; z-index: 1; background: #f5f0e8; }
+      header .container { gap: 6px 16px; }
+      body > header { border-bottom: 1px solid #0001; }
+      header .container, nav, .heading, .switch { display: flex; align-items: center; }
+      header .container { min-height: 57px; justify-content: space-between; }
+      .name { font-size: 20px; font-weight: 300; }
+      header nav { gap: 18px; font-size: 15px; }
+      a, a:hover { color: inherit; }
+      :root { --global-divider-color: rgba(0,0,0,.1); --global-text-color: #1a1a1a; }
+      main.container { padding-block: 48px 70px; }
+      .sample { display: block; font-size: 13px; text-align:center; color: #665f55; margin: 3rem auto; }
+      .blog-column { scroll-margin-top: 110px; }
+      main > .blog-column:not(#feed):not(:target), main:has(> .blog-column:target:not(#feed)) #feed { display: none; }
+      .blog-year ul { margin-top: 0; }
+      .blog-year li { font-size: .93rem; line-height: 1.6; }
+      @media(max-width: 590px) {
+        header .container { flex-wrap: wrap; padding-block: 10px; }
+        header nav { font-size: 13px; gap: 10px; }
+        .name { font-size: 16px; }
+        main.container { padding-top: 28px; }
+      }
+
+.blog-column {
+  max-width: 42rem;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+
+.blog-heading,
+.blog-links {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  font-size: 0.9rem;
+}
+
+.blog-heading {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--global-divider-color);
+}
+
+.blog-heading h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.blog-links [rel="next"] {
+  margin-left: auto;
+}
+
+.blog-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.4rem;
+  line-height: 1.3;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.blog-column time {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--global-text-color);
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.blog-entry .post-content {
+  margin-top: 1.25rem;
+}
+
+.blog-entry .post-content p,
+.blog-entry .post-content li {
+  font-size: 1rem !important;
+  line-height: 1.7 !important;
+  letter-spacing: normal !important;
+}
+
+.blog-entry .post-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+.blog-entry .post-content table {
+  display: block;
+  overflow-x: auto;
+}
+
+.blog-entry .post-content h2 {
+  font-size: 1.3rem;
+}
+
+.blog-entry .post-content h3 {
+  font-size: 1.15rem;
+}
+
+.blog-entry .post-content a,
+.blog-column a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.blog-more {
+  font-size: 0.85rem;
+}
+
+.blog-feed {
+  max-width: 50rem;
+}
+
+.blog-feed .blog-heading {
+  margin-bottom: 0;
+}
+
+.blog-feed .blog-entry {
+  padding: 1.75rem 0;
+  border-bottom: 1px solid var(--global-divider-color);
+}
+
+.blog-feed .blog-title {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.blog-feed .post-content {
+  max-width: 42rem;
+  margin: 0.5rem 0 0.65rem;
+}
+
+.blog-feed .post-content > :last-child {
+  margin-bottom: 0;
+}
+
+.blog-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.blog-feed .blog-links,
+.blog-feed > p {
+  margin-top: 1.5rem;
+}
+
+.blog-illustrated {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 31%;
+  grid-template-rows: auto auto auto;
+  column-gap: 6%;
+}
+
+.blog-illustrated .blog-title {
+  align-self: end;
+}
+
+.blog-illustrated .blog-byline {
+  align-self: start;
+}
+
+.blog-thumbnail {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  align-self: center;
+}
+
+.blog-thumbnail img {
+  display: block;
+  width: 100%;
+  max-height: 11rem;
+  object-fit: contain;
+}
+
+@media (max-width: 620px) {
+  .blog-feed .blog-entry {
+    padding: 1.35rem 0;
+  }
+
+  .blog-feed .blog-title {
+    font-size: 1.18rem;
+    align-self: center;
+  }
+
+  .blog-illustrated {
+    grid-template-columns: minmax(0, 1fr) 35%;
+    grid-template-rows: auto;
+    column-gap: 4%;
+  }
+
+  .blog-thumbnail {
+    grid-row: 1;
+  }
+
+  .blog-illustrated .post-content,
+  .blog-illustrated .blog-byline {
+    grid-column: 1 / -1;
+  }
+}
+
+.blog-year h2 {
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.blog-year ul {
+  padding: 0;
+  margin-bottom: 2rem;
+}
+
+.blog-year li {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  align-items: baseline;
+  padding: 0.45rem 0;
+}
+  svg { width:100%; display:block; overflow:visible; font:500 14px/1 Roboto,"Helvetica Neue",Arial,sans-serif; font-variant-numeric:tabular-nums }
+  svg text { fill:#605c54 }
+  .teal { fill:var(--teal) }
+  .rust { fill:var(--rust) }
+  .axis { stroke:#bdb5a8; stroke-width:1 }
+  .guide { stroke:#ccc4b6; stroke-dasharray:2 4 }
+
+  :root { --teal:#176866; --rust:#ad482c; --gold:#d89533; }
+  .full-chart { max-width:480px; margin:1.75rem auto }
+  .blog-column { scroll-margin-top:110px }
+  @media(max-width:620px) {
+    .blog-thumbnail svg text { font-size:16px }
+    .blog-thumbnail svg .minor { display:none }
+  }
+</style>
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a class="name" href="https://dfornis.github.io/">David Fornborg</a>
+        <nav><a href="https://dfornis.github.io/">About</a><a href="https://dfornis.github.io/publications/">Publications</a><a href="projects.html">Projects</a><strong>Blog</strong></nav>
+      </div>
+    </header>
+    <main class="container">
+<div id="feed" class="blog-column blog-feed">
+  <header class="blog-heading"><h1>Blog</h1><a href="#archive">Archive</a></header>
+  <article class="blog-entry blog-illustrated">
+    <h2 class="blog-title"><a href="#capacity">When does a 100 MW datacenter actually use 100 MW?</a></h2>
+    <div class="post-content"><p>The press release gives the size of the finished campus. The grid operator needs to know what happens next winter.</p></div>
+    <div class="blog-byline"><time datetime="2026-12-10">December 10, 2026</time><a class="blog-more" href="#capacity">Continue reading<span class="sr-only"> When does a 100 MW datacenter actually use 100 MW?</span> →</a></div>
+    <a class="blog-thumbnail" href="#capacity"><svg viewBox="0 0 288 148" role="img" aria-label="Illustrative load rises from zero in four steps of 25 MW, reaching 100 MW in year ten.">
+              <path class="axis" d="M7 118H281"/>
+              <path class="guide" d="M7 94H281M7 70H281M7 46H281"/>
+              <path fill="#176866" fill-opacity=".09" d="M34 118V94H116V70H198V46H253V22H281V118Z"/>
+              <path fill="none" stroke="var(--rust)" stroke-width="2" stroke-dasharray="6 4" d="M7 22H281"/>
+              <path fill="none" stroke="var(--teal)" stroke-width="3.6" stroke-linejoin="round" d="M7 118H34V94H116V70H198V46H253V22H281"/>
+              <circle cx="253" cy="22" r="4.3" class="teal"/>
+              <text x="7" y="14" class="rust">100 MW<tspan class="minor"> announced</tspan></text>
+              <text x="43" y="85" class="teal">25 MW</text>
+              <text x="7" y="139">Year 1</text><text x="116" y="139" text-anchor="middle" class="minor">Year 5</text><text x="281" y="139" text-anchor="end">Year 10</text>
+            </svg></a>
+  </article>
+  <article class="blog-entry blog-illustrated">
+    <h2 class="blog-title"><a href="#solar">Enough solar power for the day</a></h2>
+    <div class="post-content"><p>A small plant generates 24 MWh on a sunny day. A factory next door uses exactly 24 MWh. How much electricity does it still need to buy?</p></div>
+    <div class="blog-byline"><time datetime="2026-11-24">November 24, 2026</time><a class="blog-more" href="#solar">Continue reading<span class="sr-only"> Enough solar power for the day</span> →</a></div>
+    <a class="blog-thumbnail" href="#solar"><svg viewBox="0 0 288 148" role="img" aria-label="Hourly solar generation is concentrated around noon. Factory demand is constant at 1 MW. Both total 24 MWh.">
+          <defs>
+            <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V4" stroke="var(--rust)" stroke-width="1.5"/></pattern>
+          </defs>
+          <path class="axis" d="M12 119H276"/>
+          <path fill="url(#hatch)" opacity=".68" d="M12 94H78V114H89V99H100V119H12Z M276 94H210V114H199V99H188V119H276Z"/>
+          <path d="M78 119V114M89 119V99M100 119V79M111 119V59M122 119V39M133 119V24M144 119V24M155 119V39M166 119V59M177 119V79M188 119V99M199 119V114" fill="none" stroke="var(--gold)" stroke-width="9" transform="translate(5.5)"/>
+          <path stroke="var(--teal)" stroke-width="2.6" d="M12 94H276"/>
+          <text x="144" y="15" text-anchor="middle" fill="#795722" style="fill:#895b14">Solar</text>
+          <text class="teal" x="276" y="86" text-anchor="end">1 MW</text>
+          <text class="minor teal" x="12" y="86">Demand</text>
+          <text x="12" y="139">00</text><text x="78" y="139" text-anchor="middle" class="minor">06</text><text x="144" y="139" text-anchor="middle">12</text><text x="210" y="139" text-anchor="middle" class="minor">18</text><text x="276" y="139" text-anchor="end">24</text>
+        </svg></a>
+  </article>
+  <article class="blog-entry blog-illustrated">
+    <h2 class="blog-title"><a href="#jobs">Where will the workers come from?</a></h2>
+    <div class="post-content"><p>A new factory promises 2,000 jobs in a town with 500 unemployed residents. Who fills the other 1,500?</p></div>
+    <div class="blog-byline"><time datetime="2026-10-12">October 12, 2026</time><a class="blog-more" href="#jobs">Continue reading<span class="sr-only"> Where will the workers come from?</span> →</a></div>
+    <a class="blog-thumbnail" href="#jobs"><svg viewBox="0 0 288 148" role="img" aria-label="Of 2,000 jobs, at most 500 could be filled by residents currently unemployed. Each dot represents 50 people.">
+              <defs>
+                <g id="five"><circle cx="0" r="7"/><circle cx="28" r="7"/><circle cx="56" r="7"/><circle cx="84" r="7"/><circle cx="112" r="7"/></g>
+                <g id="ten"><use href="#five"/><use href="#five" x="140"/></g>
+              </defs>
+              <text x="11" y="16" class="teal">500</text><text x="277" y="16" text-anchor="end" class="minor">2,000 jobs</text>
+              <use href="#ten" class="teal" x="18" y="36"/>
+              <g fill="none" stroke="var(--rust)" stroke-width="1.8">
+                <use href="#ten" x="18" y="61"/><use href="#ten" x="18" y="86"/><use href="#ten" x="18" y="111"/>
+              </g>
+              <text class="rust" x="11" y="139">1,500<tspan class="minor"> or more</tspan></text>
+            </svg></a>
+  </article>
+  <article class="blog-entry">
+    <h2 class="blog-title"><a href="#word">A small request for press releases</a></h2>
+    <div class="post-content"><p>When you announce 500 jobs, could you add one sentence telling us how many people will still be working on site a year after construction ends?</p></div>
+    <div class="blog-byline"><time datetime="2026-09-04">September 4, 2026</time></div>
+    
+  </article>
+</div>
+<div class="blog-column" id="archive">
+  <header class="blog-heading"><h1>Archive</h1><a href="#feed">← Blog</a></header>
+  <section class="blog-year"><h2>2026</h2><ul>
+<li><time>Dec 10</time><a href="#capacity">When does a 100 MW datacenter actually use 100 MW?</a></li>
+<li><time>Nov 24</time><a href="#solar">Enough solar power for the day</a></li>
+<li><time>Oct 12</time><a href="#jobs">Where will the workers come from?</a></li>
+<li><time>Sep 4</time><a href="#word">A small request for press releases</a></li>
+  </ul></section>
+</div>
+<article class="blog-column blog-entry" id="capacity">
+  <nav class="blog-links"><a href="#feed">← Blog</a><a href="#archive">Archive</a></nav>
+  <header><h1 class="blog-title">When does a 100 MW datacenter actually use 100 MW?</h1><time datetime="2026-12-10">December 10, 2026</time></header>
+  <div class="post-content"><p>The press release gives the size of the finished campus. The grid operator needs to know what happens next winter.</p><div class="full-chart"><svg viewBox="0 0 288 148" role="img" aria-label="Illustrative load rises from zero in four steps of 25 MW, reaching 100 MW in year ten.">
+              <path class="axis" d="M7 118H281"/>
+              <path class="guide" d="M7 94H281M7 70H281M7 46H281"/>
+              <path fill="#176866" fill-opacity=".09" d="M34 118V94H116V70H198V46H253V22H281V118Z"/>
+              <path fill="none" stroke="var(--rust)" stroke-width="2" stroke-dasharray="6 4" d="M7 22H281"/>
+              <path fill="none" stroke="var(--teal)" stroke-width="3.6" stroke-linejoin="round" d="M7 118H34V94H116V70H198V46H253V22H281"/>
+              <circle cx="253" cy="22" r="4.3" class="teal"/>
+              <text x="7" y="14" class="rust">100 MW<tspan class="minor"> announced</tspan></text>
+              <text x="43" y="85" class="teal">25 MW</text>
+              <text x="7" y="139">Year 1</text><text x="116" y="139" text-anchor="middle" class="minor">Year 5</text><text x="281" y="139" text-anchor="end">Year 10</text>
+            </svg></div><div class="more">
+<p>Suppose the first hall draws 25 MW around the clock for a full year. It uses 219 GWh. Enter the announced 100 MW into the same calculation and you get 876 GWh.</p>
+<p>The difference is three halls that haven’t opened yet.</p>
+</div></div>
+</article>
+<article class="blog-column blog-entry" id="solar">
+  <nav class="blog-links"><a href="#feed">← Blog</a><a href="#archive">Archive</a></nav>
+  <header><h1 class="blog-title">Enough solar power for the day</h1><time datetime="2026-11-24">November 24, 2026</time></header>
+  <div class="post-content"><p>A small plant generates 24 MWh on a sunny day. A factory next door uses exactly 24 MWh. How much electricity does it still need to buy?</p><div class="full-chart"><svg viewBox="0 0 288 148" role="img" aria-label="Hourly solar generation is concentrated around noon. Factory demand is constant at 1 MW. Both total 24 MWh.">
+          <defs>
+            <pattern id="full-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V4" stroke="var(--rust)" stroke-width="1.5"/></pattern>
+          </defs>
+          <path class="axis" d="M12 119H276"/>
+          <path fill="url(#full-hatch)" opacity=".68" d="M12 94H78V114H89V99H100V119H12Z M276 94H210V114H199V99H188V119H276Z"/>
+          <path d="M78 119V114M89 119V99M100 119V79M111 119V59M122 119V39M133 119V24M144 119V24M155 119V39M166 119V59M177 119V79M188 119V99M199 119V114" fill="none" stroke="var(--gold)" stroke-width="9" transform="translate(5.5)"/>
+          <path stroke="var(--teal)" stroke-width="2.6" d="M12 94H276"/>
+          <text x="144" y="15" text-anchor="middle" fill="#795722" style="fill:#895b14">Solar</text>
+          <text class="teal" x="276" y="86" text-anchor="end">1 MW</text>
+          <text class="minor teal" x="12" y="86">Demand</text>
+          <text x="12" y="139">00</text><text x="78" y="139" text-anchor="middle" class="minor">06</text><text x="144" y="139" text-anchor="middle">12</text><text x="210" y="139" text-anchor="middle" class="minor">18</text><text x="276" y="139" text-anchor="end">24</text>
+        </svg></div><p class="conclusion">Without storage, the factory still buys <strong>14 MWh</strong> from the grid. Twelve of those fall outside daylight hours. The other two come from the shortfalls just after sunrise and just before sunset.</p></div>
+</article>
+<article class="blog-column blog-entry" id="jobs">
+  <nav class="blog-links"><a href="#feed">← Blog</a><a href="#archive">Archive</a></nav>
+  <header><h1 class="blog-title">Where will the workers come from?</h1><time datetime="2026-10-12">October 12, 2026</time></header>
+  <div class="post-content"><p>A new factory promises 2,000 jobs in a town with 500 unemployed residents. Who fills the other 1,500?</p><div class="full-chart"><svg viewBox="0 0 288 148" role="img" aria-label="Of 2,000 jobs, at most 500 could be filled by residents currently unemployed. Each dot represents 50 people.">
+              <defs>
+                <g id="full-five"><circle cx="0" r="7"/><circle cx="28" r="7"/><circle cx="56" r="7"/><circle cx="84" r="7"/><circle cx="112" r="7"/></g>
+                <g id="full-ten"><use href="#full-five"/><use href="#full-five" x="140"/></g>
+              </defs>
+              <text x="11" y="16" class="teal">500</text><text x="277" y="16" text-anchor="end" class="minor">2,000 jobs</text>
+              <use href="#full-ten" class="teal" x="18" y="36"/>
+              <g fill="none" stroke="var(--rust)" stroke-width="1.8">
+                <use href="#full-ten" x="18" y="61"/><use href="#full-ten" x="18" y="86"/><use href="#full-ten" x="18" y="111"/>
+              </g>
+              <text class="rust" x="11" y="139">1,500<tspan class="minor"> or more</tspan></text>
+            </svg></div><div class="more"><p>That’s the smallest possible gap. It assumes every unemployed resident wants a job at the factory and has the skills it needs. Some new hires may already work at the local garage or hospital. A better question for the town might be who takes their old jobs.</p></div></div>
+</article>
+<article class="blog-column blog-entry" id="word">
+  <nav class="blog-links"><a href="#feed">← Blog</a><a href="#archive">Archive</a></nav>
+  <header><h1 class="blog-title">A small request for press releases</h1><time datetime="2026-09-04">September 4, 2026</time></header>
+  <div class="post-content"><p>When you announce 500 jobs, could you add one sentence telling us how many people will still be working on site a year after construction ends?</p></div>
+</article>
+      <small class="sample">Local preview · Sample posts only</small>
+    </main>
+  </body>
+</html>

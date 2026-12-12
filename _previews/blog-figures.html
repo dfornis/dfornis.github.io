@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>David Fornborg · Blog / designskiss</title>
+<style>
+  * { box-sizing: border-box }
+  :root { --ink:#242421; --paper:#f5f0e8; --rule:#d8d1c5; --muted:#69635b; --teal:#176866; --rust:#ad482c; --gold:#d89533; }
+  body { margin:0; color:var(--ink); background:var(--paper); font:400 16px/1.53 Roboto,"Helvetica Neue",Arial,sans-serif; }
+  .wrap { width:min(900px, calc(100% - 44px)); margin:auto }
+  .top { border-bottom:1px solid var(--rule) }
+  .top .wrap, nav, .tools, .choices, .heading { display:flex; align-items:center; flex-wrap:wrap }
+  .top .wrap, .heading { justify-content:space-between; gap:8px 20px; padding-block:14px }
+  .name { font-size:20px; letter-spacing:-.03em; font-weight:400 }
+  nav { gap:18px; font-size:15px }
+  a { color:inherit; text-decoration:none }
+  a:hover, summary:hover h2 { color:var(--teal); text-decoration:underline; text-underline-offset:.16em; text-decoration-thickness:1px }
+  .tools { justify-content:center; gap:6px 20px; padding:22px 0 10px; font-size:13px; color:#514d45 }
+  .choices { gap:2px; padding:3px; border-radius:8px; background:#e9e3d9 }
+  .choices label { padding:5px 12px; cursor:pointer; border-radius:6px }
+  input { accent-color:var(--teal) }
+  .choices input { position:absolute; width:1px; height:1px; clip-path:inset(50%) }
+  .choices input:checked + label { background:#fffaf2; color:#201f1d; box-shadow:0 1px 3px #372b2018 }
+  .choices input:focus-visible + label, summary:focus-visible { outline:2px solid var(--teal); outline-offset:3px }
+  .serif { display:flex; align-items:center; gap:4px; cursor:pointer }
+  main { width:min(802px, calc(100% - 44px)); margin:10px auto 60px }
+  .heading { align-items:baseline; padding-block:14px 18px; border-bottom:1px solid var(--rule) }
+  h1 { margin:0; font-size:32px; font-weight:400; letter-spacing:-.04em }
+  .heading a { font-size:14px }
+  article { padding:30px 0; border-bottom:1px solid var(--rule); scroll-margin-top:12px }
+  h2 { font-size:clamp(23px,3vw,27px); font-weight:550; letter-spacing:-.032em; line-height:1.16; margin:0; text-wrap:balance }
+  body:has(#serif:checked) h2 { font: bold clamp(24px, 3.3vw, 29px)/1.14 Georgia,"Times New Roman",serif; letter-spacing:-.028em }
+  time { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums }
+  p { margin:0; text-wrap:pretty }
+  .intro { font-size:16px; color:#45433f; max-width:62ch; line-height:1.5 }
+  .row { display:grid; grid-template-columns:minmax(0,1fr) 31%; column-gap:clamp(26px,5vw,58px); row-gap:9px; align-items:center; grid-template-areas:"title plot" "deck plot" "date plot"; grid-template-rows:1fr auto 1fr }
+  .row h2 { grid-area:title; align-self:end }
+  .row .intro { grid-area:deck }
+  .row time { grid-area:date; align-self:start }
+  .row figure { grid-area:plot; margin:0 }
+  svg { width:100%; display:block; overflow:visible; font:500 14px/1 Roboto,"Helvetica Neue",Arial,sans-serif; font-variant-numeric:tabular-nums }
+  svg text { fill:#605c54 }
+  .teal { fill:var(--teal) }
+  .rust { fill:var(--rust) }
+  .axis { stroke:#bdb5a8; stroke-width:1 }
+  .guide { stroke:#ccc4b6; stroke-dasharray:2 4 }
+  .more { margin-top:18px; max-width:64ch; line-height:1.68 }
+  .more p + p { margin-top:1em }
+  summary { display:block; cursor:pointer; list-style:none }
+  summary::-webkit-details-marker { display:none }
+  .text { max-width:64ch }
+  .text time { display:block; margin:8px 0 12px }
+  body:has(#wide:checked) main { max-width:672px }
+  body:has(#wide:checked) .row, body:has(#mixed:checked) .note .row, details[open] .row {
+    grid-template-columns:1fr; grid-template-rows:auto; grid-template-areas:"title" "date" "deck" "plot"; row-gap:10px;
+  }
+  body:has(#wide:checked) figure, body:has(#mixed:checked) .note figure, details[open] figure {
+    width:min(100%,500px); margin:16px auto 0;
+  }
+  body:has(#mixed:checked) .note .intro { max-width:65ch }
+  .conclusion { margin-top:19px; line-height:1.65; max-width:65ch }
+  body:has(#small:checked) .conclusion { font-size:15px; margin-top:12px }
+  #archive { display:none }
+  #archive:target { display:block }
+  footer { margin-top:26px; color:var(--muted); text-align:center; font-size:13px }
+  @media(max-width:620px) {
+    main,.wrap { width:calc(100% - 36px) }
+    nav { gap:12px; font-size:13px }
+    .name { font-size:17px }
+    .tools { padding:18px 0 0 }
+    .choices label { padding:5px 9px }
+    .heading { padding:8px 0 12px }
+    h1 { font-size:28px }
+    article { padding:23px 0 }
+    .row { grid-template-columns:minmax(0,1fr) 35%; grid-template-areas:"title plot" "date plot" "deck deck"; grid-template-rows:auto auto auto; gap:9px 14px }
+    h2 { font-size:21px }
+    body:has(#serif:checked) h2 { font-size:22px }
+    .intro,.more,.conclusion,.text p { font-size:15px }
+    .row svg text { font-size:16px }
+    .row svg .minor { display:none }
+    body:has(#wide:checked) svg text, body:has(#mixed:checked) .note svg text, details[open] svg text { font-size:13px }
+    body:has(#wide:checked) svg .minor, body:has(#mixed:checked) .note svg .minor, details[open] svg .minor { display:block }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="name" href="https://dfornis.github.io/">David Fornborg</a>
+    <nav><a href="https://dfornis.github.io/">About</a><a href="https://dfornis.github.io/publications/">Publications</a><a href="https://dfornis.github.io/projects/">Projects</a><strong>Blog</strong></nav>
+  </div>
+</header>
+<div class="tools wrap" lang="sv">
+  <div class="choices" role="group" aria-label="Grafens placering">
+    <input type="radio" name="view" id="small"><label for="small">Till höger</label>
+    <input type="radio" name="view" id="mixed" checked><label for="mixed">Blandat</label>
+    <input type="radio" name="view" id="wide"><label for="wide">Bred graf</label>
+  </div>
+  <label class="serif"><input type="checkbox" id="serif" checked> Seriff på rubriker</label>
+</div>
+<main>
+  <div class="heading" id="blog"><h1>Blog</h1><a href="#archive">Archive ↓</a></div>
+  <article id="capacity">
+    <details>
+      <summary>
+        <div class="row">
+          <h2>When does a 100 MW datacenter actually use 100 MW?</h2>
+          <p class="intro">The press release gives the size of the finished campus. The grid operator needs to know what happens next winter.</p>
+          <time datetime="2026-12-10">December 10, 2026</time>
+          <figure>
+            <svg viewBox="0 0 288 148" role="img" aria-label="Illustrative load rises from zero in four steps of 25 MW, reaching 100 MW in year ten.">
+              <path class="axis" d="M7 118H281"/>
+              <path class="guide" d="M7 94H281M7 70H281M7 46H281"/>
+              <path fill="#176866" fill-opacity=".09" d="M34 118V94H116V70H198V46H253V22H281V118Z"/>
+              <path fill="none" stroke="var(--rust)" stroke-width="2" stroke-dasharray="6 4" d="M7 22H281"/>
+              <path fill="none" stroke="var(--teal)" stroke-width="3.6" stroke-linejoin="round" d="M7 118H34V94H116V70H198V46H253V22H281"/>
+              <circle cx="253" cy="22" r="4.3" class="teal"/>
+              <text x="7" y="14" class="rust">100 MW<tspan class="minor"> announced</tspan></text>
+              <text x="43" y="85" class="teal">25 MW</text>
+              <text x="7" y="139">Year 1</text><text x="116" y="139" text-anchor="middle" class="minor">Year 5</text><text x="281" y="139" text-anchor="end">Year 10</text>
+            </svg>
+          </figure>
+        </div>
+      </summary>
+      <div class="more">
+        <p>Suppose the first hall draws 25 MW around the clock for a full year. It uses 219 GWh. Enter the announced 100 MW into the same calculation and you get 876 GWh.</p>
+        <p>The difference is three halls that haven’t opened yet.</p>
+      </div>
+    </details>
+  </article>
+  <article class="note" id="solar">
+    <div class="row">
+      <h2>Enough solar power for the day</h2>
+      <p class="intro">A small plant generates 24 MWh on a sunny day. A factory next door uses exactly 24 MWh. How much electricity does it still need to buy?</p>
+      <time datetime="2026-11-24">November 24, 2026</time>
+      <figure>
+        <svg viewBox="0 0 288 148" role="img" aria-label="Hourly solar generation is concentrated around noon. Factory demand is constant at 1 MW. Both total 24 MWh.">
+          <defs>
+            <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V4" stroke="var(--rust)" stroke-width="1.5"/></pattern>
+          </defs>
+          <path class="axis" d="M12 119H276"/>
+          <path fill="url(#hatch)" opacity=".68" d="M12 94H78V114H89V99H100V119H12Z M276 94H210V114H199V99H188V119H276Z"/>
+          <path d="M78 119V114M89 119V99M100 119V79M111 119V59M122 119V39M133 119V24M144 119V24M155 119V39M166 119V59M177 119V79M188 119V99M199 119V114" fill="none" stroke="var(--gold)" stroke-width="9" transform="translate(5.5)"/>
+          <path stroke="var(--teal)" stroke-width="2.6" d="M12 94H276"/>
+          <text x="144" y="15" text-anchor="middle" fill="#795722" style="fill:#895b14">Solar</text>
+          <text class="teal" x="276" y="86" text-anchor="end">1 MW</text>
+          <text class="minor teal" x="12" y="86">Demand</text>
+          <text x="12" y="139">00</text><text x="78" y="139" text-anchor="middle" class="minor">06</text><text x="144" y="139" text-anchor="middle">12</text><text x="210" y="139" text-anchor="middle" class="minor">18</text><text x="276" y="139" text-anchor="end">24</text>
+        </svg>
+      </figure>
+    </div>
+    <p class="conclusion">Without storage, the factory still buys <strong>14 MWh</strong> from the grid. Twelve of those fall outside daylight hours. The other two come from the shortfalls just after sunrise and just before sunset.</p>
+  </article>
+  <article id="jobs">
+    <details>
+      <summary>
+        <div class="row">
+          <h2>Where will the workers come from?</h2>
+          <p class="intro">A new factory promises 2,000 jobs in a town with 500 unemployed residents. Who fills the other 1,500?</p>
+          <time datetime="2026-10-12">October 12, 2026</time>
+          <figure>
+            <svg viewBox="0 0 288 148" role="img" aria-label="Of 2,000 jobs, at most 500 could be filled by residents currently unemployed. Each dot represents 50 people.">
+              <defs>
+                <g id="five"><circle cx="0" r="7"/><circle cx="28" r="7"/><circle cx="56" r="7"/><circle cx="84" r="7"/><circle cx="112" r="7"/></g>
+                <g id="ten"><use href="#five"/><use href="#five" x="140"/></g>
+              </defs>
+              <text x="11" y="16" class="teal">500</text><text x="277" y="16" text-anchor="end" class="minor">2,000 jobs</text>
+              <use href="#ten" class="teal" x="18" y="36"/>
+              <g fill="none" stroke="var(--rust)" stroke-width="1.8">
+                <use href="#ten" x="18" y="61"/><use href="#ten" x="18" y="86"/><use href="#ten" x="18" y="111"/>
+              </g>
+              <text class="rust" x="11" y="139">1,500<tspan class="minor"> or more</tspan></text>
+            </svg>
+          </figure>
+        </div>
+      </summary>
+      <div class="more"><p>That’s the smallest possible gap. It assumes every unemployed resident wants a job at the factory and has the skills it needs. Some new hires may already work at the local garage or hospital. A better question for the town might be who takes their old jobs.</p></div>
+    </details>
+  </article>
+  <article class="text" id="word">
+    <h2>A small request for press releases</h2>
+    <time datetime="2026-09-04">September 4, 2026</time>
+    <p>When you announce 500 jobs, could you add one sentence telling us how many people will still be working on site a year after construction ends?</p>
+  </article>
+  <section id="archive" style="margin-top:24px">
+    <h2 style="font-size:20px">Archive</h2>
+    <ul>
+      <li><a href="#capacity">Dec 10 · When does a 100 MW datacenter actually use 100 MW?</a></li>
+      <li><a href="#solar">Nov 24 · Enough solar power for the day</a></li>
+      <li><a href="#jobs">Oct 12 · Where will the workers come from?</a></li>
+      <li><a href="#word">Sep 4 · A small request for press releases</a></li>
+    </ul>
+  </section>
+  <footer lang="sv">Designskiss med fiktiva räkneexempel. Klicka på första eller tredje rubriken för att läsa mer.</footer>
+</main>
+</body>
+</html>
