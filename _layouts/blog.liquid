@@ -1,0 +1,51 @@
+---
+layout: default
+---
+<div class="blog-column blog-feed">
+  <header class="blog-heading">
+    <h1>Blog</h1>
+    <a href="{{ '/blog/archive/' | relative_url }}">Archive</a>
+  </header>
+
+  {% assign entries = paginator.posts | default: site.posts %}
+  {% for post in entries %}
+    <article class="blog-entry{% if post.thumbnail != blank %} blog-illustrated{% endif %}">
+      <h2 class="blog-title">
+        <a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+      </h2>
+      <div class="post-content">
+        {{ post.content | split: '<!--more-->' | first }}
+      </div>
+      <div class="blog-byline">
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%B %-d, %Y' }}</time>
+        {% if post.content contains '<!--more-->' %}
+          <a class="blog-more" href="{{ post.url | relative_url }}">
+            Continue reading<span class="sr-only"> {{ post.title | escape }}</span> →
+          </a>
+        {% endif %}
+      </div>
+      {% if post.thumbnail != blank %}
+        <a class="blog-thumbnail" href="{{ post.url | relative_url }}">
+          <img
+            src="{{ post.thumbnail | relative_url | escape }}"
+            alt="{{ post.thumbnail_alt | default: post.title | escape }}"
+            loading="lazy"
+          >
+        </a>
+      {% endif %}
+    </article>
+  {% else %}
+    <p>No posts yet.</p>
+  {% endfor %}
+
+  {% if paginator.total_pages > 1 %}
+    <nav class="blog-links" aria-label="Blog pages">
+      {% if paginator.previous_page %}
+        <a rel="prev" href="{{ paginator.previous_page_path | relative_url | remove: 'index.html' }}">← Newer posts</a>
+      {% endif %}
+      {% if paginator.next_page %}
+        <a rel="next" href="{{ paginator.next_page_path | relative_url }}">Older posts →</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+</div>
