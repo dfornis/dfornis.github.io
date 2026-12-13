@@ -44,9 +44,9 @@ P035,FI,FI,Undated plan,40,40
 P036,FI,FI,Confirmed,70,70
 P037,FI,FI,Confirmed,27,27
 P039,SE,SE3,Dated plan,150,150
+P039,SE,SE3,Undated plan,0,250
 P040,SE,SE2,Undated plan,150,150
-P041,SE,SE2,Dated plan,650,650
-P041,SE,SE2,Undated plan,1350,1350
+P041,SE,SE2,Undated plan,2000,2000
 P042,NO,NO2,Confirmed,100,100
 P043,NO,NO2,Dated plan,365,365
 P044,NO,NO2,Undated plan,250,250
