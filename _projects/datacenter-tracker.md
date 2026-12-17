@@ -21,6 +21,7 @@ permalink: /projects/datacenter-tracker/
 
 <div id="dc-tracker" markdown="1" data-results="{{ '/assets/data/datacenters/results.json' | relative_url }}?v=5.4.13">
 
+<div class="dc-scenario-views">
 <div id="dc-shared-controls" aria-label="Shared tracker controls"></div>
 
 <section id="dc-map" class="dc-map-section" aria-labelledby="dc-map-title">
@@ -113,8 +114,51 @@ permalink: /projects/datacenter-tracker/
 </div>
 <button type="button" id="tracker-show-all" class="dc-show-all" aria-controls="tracker-table" hidden>Show all projects</button>
 </section>
+</div>
 
-## How the numbers are calculated
+<section id="dc-jobs" class="dc-timeline dc-jobs" aria-labelledby="dc-jobs-title" data-jobs="{{ '/assets/data/datacenters/jobs.json' | relative_url }}?v=5.7.0">
+  <h2 id="dc-jobs-title" class="dc-jobs-heading" aria-live="polite"><span data-heading="jobs" class="dc-heading-current">Announced operating jobs and site capacity</span><span data-heading="per_mw" aria-hidden="true">Announced operating jobs per MW</span></h2>
+  <p class="dc-chart-subtitle">Staff at the site once it is in operation, as stated by developers, municipalities and planning studies.</p>
+  <div class="dc-jobs-content" hidden>
+    <div class="dc-timeline-paper">
+      <div class="dc-timeline-controls">
+        <div class="dc-timeline-measure-control">
+          <span id="dc-jobs-view-label">View</span>
+          <div class="dc-timeline-measure-switch" role="group" aria-labelledby="dc-jobs-view-label">
+            <label><input type="radio" name="jobs-view" value="jobs" checked><span>Jobs</span></label>
+            <label><input type="radio" name="jobs-view" value="per_mw"><span>Jobs per MW</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="dc-jobs-chart"></div>
+      <div class="dc-timeline-legend dc-jobs-legend"><span class="dc-jobs-country"><i style="background: var(--dc-country-SE)"></i>Sweden</span><span class="dc-jobs-country"><i style="background: var(--dc-country-NO)"></i>Norway</span><span class="dc-jobs-country"><i style="background: var(--dc-country-FI)"></i>Finland</span><span class="dc-jobs-country"><i style="background: var(--dc-country-DK)"></i>Denmark</span></div>
+      <div class="dc-timeline-legend dc-jobs-legend"><span data-jobs-symbol="announced">Announced</span><span data-jobs-symbol="observed">Observed</span><span data-jobs-symbol="shared">Same figure for several sites</span><span data-jobs-symbol="range">Range</span><span data-jobs-symbol="lower">At least</span><span data-jobs-symbol="upper">Up to</span></div>
+      <div class="dc-jobs-readout" aria-live="polite"><p class="dc-jobs-readout-empty">Select a marker to see the source figure.</p></div>
+    </div>
+    <div class="dc-jobs-notes">
+      <h3>What the figures are</h3>
+      <p>The figures come from the same sources as the rest of the tracker: company announcements, municipal and planning documents, impact studies and local news. They state how many people will work at a site once it is in operation. Depending on the source, this can include contractors for security, cleaning and maintenance, so the people counted are not always employed by the operator. Most figures were published while the project was seeking land, permits or local support. A few describe the staff at sites that are already operating. Construction jobs are not included. Far more people work at a site while it is being built, but only for a few years.</p>
+      <h3>Reasons for caution</h3>
+      <p>The number of jobs does not grow in step with capacity. A site needs a basic staff whatever its size, and a much larger site needs only somewhat more people. AI halls also pack far more power into each rack, so the same staff can look after more megawatts. In a planning document for the industrial park in Torsboda, <a href="https://www.svt.se/nyheter/lokalt/vasternorrland/underlaget-avslojar-jatterisk-med-ai-center-95-procent-farre-jobb-i-framtiden">Business Sweden writes</a> that the staff needed per MW could fall by 90 percent or more as racks draw more power.</p>
+      <p>Studies elsewhere point the same way. In the US, <a href="https://hamminstitute.org/site-files/documents/data_center_workforce.pdf">Ryu and Hiatt (2025)</a> estimate 0.15–0.35 full-time staff per MW once a site is running. In the UK, <a href="https://www.verdantthinking.org/publications-and-events/the-jobs-mirage-of-data-centres">Verdant (2026)</a> matched announced jobs to announced capacity for 20 planned sites, much as here, and found about 1.2 jobs per MW.</p>
+      <p>Most figures in this chart are higher than the US estimates. Job figures are often part of how a project is presented to a municipality and its residents. A high figure can help a developer win support for land, permits or a grid connection, and publishing one costs little, since such figures are seldom binding. Other possible reasons are that most figures are plans, that some include contractors, and that the job figure and the capacity figure can refer to different stages of a build-out.</p>
+      <p>The highest values in the jobs per MW view are observed staff at small Green Mountain sites of 7–27 MW. The studies Menon made for Green Mountain count everyone with a fixed workplace at the site, including security, contractors and customer staff.</p>
+      <p>A hollow marker shows a figure that one developer gives for two or more sites. Such a figure may be a general estimate rather than one made for the site.</p>
+      <details class="dc-jobs-data">
+        <summary>Figures in the chart</summary>
+        <div class="dc-jobs-table-wrap">
+          <table class="dc-jobs-table">
+            <thead><tr><th scope="col">Project</th><th scope="col">Country</th><th scope="col">Operating jobs</th><th scope="col">Kind</th><th scope="col">Site MW</th><th scope="col">Jobs per MW</th><th scope="col">Note</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+  <p class="dc-timeline-status dc-jobs-status" role="status">Loading job figures…</p>
+</section>
+
+## How the tracker works
 
 <figure id="dc-method-flow" class="dc-method-flow" aria-labelledby="dc-method-flow-title">
   <figcaption id="dc-method-flow-title">Calculation steps</figcaption>
@@ -149,11 +193,10 @@ permalink: /projects/datacenter-tracker/
 
   <h4 id="dc-method-energy">Annual electricity use</h4>
   <p class="dc-method-formula">Annual electricity use (TWh) = site MW in use × load factor × 8,760 / 1,000,000</p>
-  <p>A load factor of 0.75 means that average demand over the year is 75% of the site's installed capacity. One load profile applies to the whole physical campus, including its buildings and customer installations.</p>
+  <p>The load factor is the share of installed capacity that is in use on average over a year. A load factor of 0.75 means that a site uses 75 percent of its capacity on average. All buildings on a campus get the same load factor, including halls run by customers. Campus size is the planned IT capacity of the whole campus when fully built.</p>
   <div data-method-table="annual"></div>
-  <p>The factors come from <a href="https://powering-intelligence.epri.com/annual-peak-use.html">EPRI's measurements at US sites (2026)</a>: one large facility with a single physical user and several smaller facilities with multiple tenants. Large campuses with multiple tenants were not measured. The tracker uses the range between the two observations for these campuses. For comparison, <a href="https://publikasjoner.nve.no/diverse/2026/Metode.for.framskriving.av.strombruk.i.datasentre2026.pdf">NVE (2026)</a> uses 0.70 of reserved grid capacity for Norwegian datacenters. The tracker factors have not been validated against Nordic operating data.</p>
-  <p>Campus size is assessed from its planned capacity at full build-out. Site power is divided by PUE to estimate IT power where necessary. The load-profile rule uses 50 MW IT to distinguish large from small campuses. The datacenter types below are classified separately. Load factors follow the campus rules in the table above.</p>
-  <p><strong>Electricity use at full build-out</strong>, shown on the map and in the project list, assumes that all announced capacity is built and in use. <strong>Annual electricity use</strong> in the chart follows the opening dates and ramp-up described below. It is added to the 2025 consumption of existing sites, which is held constant. In its first operating year, a project receives its first-year share for the whole year, regardless of the opening month.</p>
+  <p>The factors come from <a href="https://powering-intelligence.epri.com/annual-peak-use.html">EPRI's measurements at US sites (2026)</a>. A large site used by a single company had a load factor of 0.75. Smaller sites shared by several customers averaged 0.57. Large sites shared by several customers were not measured, so they get the range between the two. For comparison, <a href="https://publikasjoner.nve.no/diverse/2026/Metode.for.framskriving.av.strombruk.i.datasentre2026.pdf">NVE (2026)</a> assumes that Norwegian datacenters use 70 percent of the grid capacity reserved for them.</p>
+  <p><strong>Electricity use at full build-out</strong>, shown on the map and in the project list, assumes that all announced capacity is built and in use. <strong>Annual electricity use</strong> in the chart follows the opening dates and ramp-up described below. It is added to the 2025 consumption of existing sites, which is held constant. A project that opens during a year is counted with its first-year share of capacity for the whole of that year.</p>
 
   <h4 id="dc-method-types">Datacenter types</h4>
   <p>The types describe how a site is used or what it is being built for. They can overlap. A hyperscale platform may rent space from a colocation operator, and any type of datacenter can run AI workloads.</p>
@@ -1026,4 +1069,6 @@ pre {
 <script src="{{ '/assets/js/datacenter-tracker/timeline.js' | relative_url }}?v=5.5.4" defer></script>
 <link rel="stylesheet" href="{{ '/assets/css/datacenter-tracker-electricity.css' | relative_url }}?v=5.5.1">
 <script src="{{ '/assets/js/datacenter-tracker/electricity-use.js' | relative_url }}?v=5.4.4" defer></script>
-<script src="{{ '/assets/js/datacenter-tracker.js' | relative_url }}?v=5.6.1" defer></script>
+<link rel="stylesheet" href="{{ '/assets/css/datacenter-tracker-jobs.css' | relative_url }}?v=5.7.0">
+<script src="{{ '/assets/js/datacenter-tracker/jobs.js' | relative_url }}?v=5.7.0" defer></script>
+<script src="{{ '/assets/js/datacenter-tracker.js' | relative_url }}?v=5.7.0" defer></script>

@@ -113,6 +113,17 @@
           "Capacity in use × campus load factor × 8,760 hours. A site that comes online during a year enters with its first-year share for the whole of that year.",
         ],
       },
+      {
+        id: "jobs",
+        stage: "result",
+        title: "Operating jobs · per MW",
+        subtitle: "Reported jobs against site MW.",
+        detail: [
+          "Operating jobs are shown when the source links them to a capacity figure for the same part of the project. Capacity is site power, as in step 2.",
+          "Where several job figures cover the same capacity, one is used: an observed figure before an announced one, and otherwise the highest.",
+          "Brookfield's plan in Strängnäs is left out, since the municipality has said that part of the computing may be located elsewhere.",
+        ],
+      },
     ];
     const covered = nodes.flatMap((node) => node.basis || []).sort();
     if (data.capacity.some((claim) => !covered.includes(claim.basis))) throw new Error("The overview needs review for the capacity measures.");
@@ -130,6 +141,8 @@
       { source: "overlap", target: "stage" },
       { source: "stage", target: "timing" },
       ...["mw", "energy"].map((target) => ({ source: "timing", target })),
+      // Jobs use the converted MW directly, so their line passes the stage and timing steps.
+      { source: "overlap", target: "jobs", bypass: true },
     ];
     return { version: data.version, stages, nodes, links };
   }
@@ -142,8 +155,8 @@
     const range = (values, format = number) => [...new Set(values.map(format))].join("–");
     const factor = (value) => Number(value).toFixed(2);
     const labels = {
-      Hyperscale: `Dedicated campus, at least ${types.campus_threshold_it_mw} MW IT`,
-      Colocation: `Multi-tenant campus, under ${types.campus_threshold_it_mw} MW IT`,
+      Hyperscale: `One user, at least ${types.campus_threshold_it_mw} MW IT`,
+      Colocation: `Several customers, under ${types.campus_threshold_it_mw} MW IT`,
     };
     return {
       values: {
@@ -177,12 +190,12 @@
         },
         {
           id: "annual",
-          headers: ["Full campus", "Load factor"],
+          headers: ["Campus", "Load factor"],
           rows: [
             ...Object.entries(types.categories)
               .filter(([id]) => labels[id])
               .map(([id, item]) => [labels[id], factor(item.load_factor)]),
-            ["Other campuses, including unknown size or use", range(a.nameplate_annual_fraction, factor)],
+            ["Other campuses, or size or use unknown", range(a.nameplate_annual_fraction, factor)],
           ],
         },
         {
@@ -260,7 +273,7 @@
     const cx = (p) => (p.left + p.right) / 2;
     const cy = (p) => (p.top + p.bottom) / 2;
     for (const stage of flow.stages) {
-      const group = flow.links.filter((link) => nodeById.get(link.source).stage === stage.id);
+      const group = flow.links.filter((link) => !link.bypass && nodeById.get(link.source).stage === stage.id);
       if (!group.length) continue;
       const fork = new Set(group.map((link) => link.source)).size === 1;
       const ordered = group.sort((a, b) => {
@@ -325,6 +338,20 @@
         });
       }
       trunks.push({ id: stage.id, d, arrow: !fork, tone });
+    }
+    // A bypass leaves its source at the side and runs down beside the steps it skips.
+    for (const link of flow.links.filter((l) => l.bypass)) {
+      const s = positions.get(link.source), t = positions.get(link.target);
+      const y = cy(s);
+      let d;
+      if (compact) {
+        const rail = width - 5, ty = cy(t);
+        d = `M${s.right + 2},${y}H${rail - r}Q${rail},${y} ${rail},${y + r}V${ty - r}Q${rail},${ty} ${rail - r},${ty}H${t.right + 4}`;
+      } else {
+        const x = cx(t);
+        d = `M${s.right + 2},${y}H${x - r}Q${x},${y} ${x},${y + r}V${t.top - 4}`;
+      }
+      links.push({ ...link, d, arrow: true, tone: nodeById.get(link.target).stage });
     }
     return { links, trunks };
   }
@@ -428,6 +455,7 @@
       timing: ["dc-method-timing", "Start of operation and build-out"],
       mw: ["dc-method-capacity", "Capacity conversion"],
       energy: ["dc-method-energy", "Annual electricity use"],
+      jobs: ["dc-jobs", "Announced operating jobs"],
     };
     const panel = popup.node(),
       doc = container.ownerDocument;

@@ -1,0 +1,817 @@
+/* Data center waste heat to district heating (projects/dc-heat). */
+.dc-heat {
+  --dch-ink: #292e2c;
+  --dch-muted: #59605b;
+  --dch-line: #c9c9be;
+  --dch-shade: #eeeae3;
+  --dch-track: #e2ddd3;
+  --dch-paper: #f5f0e8;
+  --dch-accent: #4b6271;
+  /* One type scale for the page: 12, 13, 14 and 15 px, with 16 px for key
+     numbers and 20 px for section headings. SVG text is set in SVG units and
+     lands at about 11-12 px at the usual column width. */
+  --dch-xs: 0.75rem;
+  --dch-s: 0.8125rem;
+  --dch-m: 0.875rem;
+  --dch-h: 0.9375rem;
+  color: var(--dch-ink);
+  margin: 1.2rem 0 2rem;
+  container-type: inline-size;
+}
+.dc-heat * {
+  box-sizing: border-box;
+}
+.dch-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.dch-status {
+  color: var(--dch-muted);
+}
+.dch-lab {
+  font-size: var(--dch-xs);
+  color: var(--dch-muted);
+  line-height: 1.3;
+}
+
+/* Controls: lines of plain 12 px text between two thin rules. No boxes.
+   The chosen option is dark and underlined, the others are grey. */
+.dch-panel {
+  font-size: var(--dch-xs);
+  line-height: 1.7;
+  border-top: 1px solid var(--dch-line);
+  border-bottom: 1px solid var(--dch-line);
+  padding: 0.65rem 0;
+  margin: 0 0 1.1rem;
+}
+.dch-panel[hidden] {
+  display: none;
+}
+.dch-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.6rem;
+  row-gap: 0.25rem;
+}
+.dch-panel > .dch-line + .dch-line {
+  margin-top: 0.45rem;
+}
+/* Each group: a dark label, then its options. A thin vertical rule
+   separates the groups on the same line. */
+.dch-grp {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+}
+.dch-line > .dch-grp + .dch-grp {
+  margin-left: 0.95rem;
+  padding-left: 0.95rem;
+  border-left: 1px solid var(--dch-line);
+}
+.dch-line > .dch-grp:first-child > .dch-lab {
+  flex: none;
+  width: 5.6rem;
+}
+.dch-btns {
+  display: inline-flex;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+}
+.dc-heat .dch-panel button {
+  font: inherit;
+  font-size: var(--dch-xs);
+  line-height: inherit;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--dch-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dc-heat .dch-panel button:hover {
+  color: var(--dch-ink);
+}
+.dc-heat .dch-btns button[aria-pressed="true"] {
+  color: var(--dch-ink);
+  border-bottom-color: var(--dch-accent);
+}
+.dc-heat .dch-panel button:focus-visible {
+  outline: 1px solid var(--dch-accent);
+  outline-offset: 2px;
+}
+/* "More assumptions" sits at the right end of the network line on wide screens,
+   and after the other choices on phones. */
+.dch-panel {
+  position: relative;
+}
+@media (min-width: 641px) {
+  .dc-heat .dch-panel .dch-morebtn {
+    position: absolute;
+    top: 0.65rem;
+    right: 0;
+  }
+  .dch-panel > .dch-line:first-child {
+    padding-right: 9.8rem;
+  }
+}
+/* "More assumptions" in the accent colour with a sliders icon, so it reads as a control.
+   The chevron turns when the sliders are open. */
+.dc-heat .dch-panel .dch-morebtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--dch-accent);
+  font-weight: 500;
+}
+.dc-heat .dch-panel .dch-morebtn:hover {
+  color: var(--dch-ink);
+}
+.dch-morebtn svg {
+  flex: none;
+}
+.dch-morebtn .dch-chev {
+  transition: transform 250ms ease;
+}
+.dch-morebtn[aria-expanded="true"] .dch-chev {
+  transform: rotate(180deg);
+}
+
+/* More assumptions: one line per slider, label, slider and value */
+.dch-more-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 300ms ease,
+    opacity 250ms ease;
+}
+.dch-more-wrap.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.dch-more-wrap > .dch-sliders {
+  min-height: 0;
+  overflow: hidden;
+}
+.dch-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  column-gap: 1.6rem;
+  margin-top: 0.2rem;
+}
+.dch-sgrp {
+  min-width: 0;
+}
+.dc-heat .dch-shead {
+  font-size: var(--dch-xs) !important;
+  font-weight: 500;
+  color: var(--dch-ink);
+  line-height: 1.7;
+  margin: 0.35rem 0 0;
+}
+.dch-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 300ms ease,
+    opacity 250ms ease;
+}
+.dch-collapse.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.dch-collapse > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.dch-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem 3.6rem;
+  align-items: center;
+  column-gap: 0.6rem;
+  margin: 0;
+}
+.dch-row .dch-btns {
+  grid-column: 2 / -1;
+}
+.dc-heat .dch-row .dch-lab {
+  font-weight: 400;
+  color: var(--dch-muted);
+  line-height: 1.35;
+  padding: 0.2rem 0;
+}
+.dch-row output {
+  font-size: var(--dch-xs);
+  color: var(--dch-ink);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dch-row input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  margin: 0;
+  padding: 0;
+  background: var(--dch-line);
+  border: 0;
+}
+.dch-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--dch-accent);
+  border: 0;
+  cursor: pointer;
+}
+.dch-row input[type="range"]::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--dch-accent);
+  border: 0;
+  cursor: pointer;
+}
+.dch-row input[type="range"]:focus-visible {
+  outline: 1px solid var(--dch-accent);
+  outline-offset: 3px;
+}
+.dch-panel .dch-lab {
+  font-size: var(--dch-xs);
+  font-weight: 500;
+  color: var(--dch-ink);
+  line-height: inherit;
+}
+
+/* Flow diagram */
+.dch-fig {
+  margin: 0 0 1rem;
+}
+.dch-fig svg,
+.dch-ychart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dc-heat svg.dch-mob,
+.dc-heat .dch-mhead {
+  display: none;
+}
+.dc-heat .dch-fig figcaption {
+  font-size: var(--dch-xs);
+  color: var(--dch-muted);
+  line-height: 1.5;
+  margin-top: 0.3rem;
+}
+.dc-heat svg text {
+  font-family: inherit;
+}
+.dc-heat .t {
+  font-size: 13px;
+  fill: var(--dch-muted);
+}
+.dc-heat .t.ink {
+  fill: var(--dch-ink);
+}
+.dc-heat .th {
+  font-size: 15px;
+  fill: var(--dch-ink);
+  font-weight: 500;
+}
+.dc-heat .tw {
+  font-size: 13px;
+  fill: #fff;
+}
+.dc-heat .twb {
+  font-size: 15px;
+  fill: #fff;
+  font-weight: 500;
+}
+@keyframes dch-dots {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+.dc-heat .dots {
+  stroke-dasharray: 0 14;
+  stroke-linecap: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dc-heat .dots {
+    animation: dch-dots 1.8s linear infinite;
+  }
+  .dc-heat .dots.slow {
+    animation-duration: 3.6s;
+  }
+}
+.dc-heat .off {
+  opacity: 0.18;
+}
+
+/* Smooth changes: band widths, faded parts and menu colours glide. Box heights,
+   the fuel arrow and the year chart are moved by the script over the same 350 ms. */
+.dc-heat [data-w],
+.dc-heat [data-on],
+.dc-heat [data-cool] {
+  transition:
+    stroke-width 350ms cubic-bezier(0.33, 1, 0.68, 1),
+    opacity 350ms ease;
+}
+.dc-heat .dch-panel button {
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
+}
+.dc-heat .dch-tiles,
+.dc-heat .dch-legend,
+.dc-heat .dch-story {
+  transition: min-height 200ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dc-heat *,
+  .dc-heat *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Year: heading, short text, chart and legend */
+.dch-year {
+  border-top: 1px solid var(--dch-line);
+  padding-top: 1rem;
+}
+.dc-heat .dch-year h3 .dch-ysub {
+  font-weight: 400;
+  color: var(--dch-muted);
+  margin-left: 0.3rem;
+}
+.dc-heat .dch-year h3 {
+  font-size: var(--dch-h);
+  font-weight: 500;
+  margin: 0 0 0.25rem;
+}
+/* The theme sets p and li to 0.93rem !important, so these need !important too */
+.dc-heat .dch-story {
+  font-size: var(--dch-xs) !important;
+  line-height: 1.5;
+  color: var(--dch-muted);
+  min-height: 6em;
+  margin: 0 0 0.6rem;
+}
+/* Desktop: flow diagram and year side by side within the text column */
+@container (min-width: 700px) {
+  .dch-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: 1.4rem;
+    align-items: start;
+  }
+  .dch-fig {
+    margin: 0;
+  }
+  .dch-year {
+    border-top: 0;
+    border-left: 1px solid var(--dch-line);
+    padding: 0 0 0 1.1rem;
+  }
+}
+.dch-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  font-size: var(--dch-xs);
+  color: var(--dch-muted);
+  line-height: 1.4;
+  margin: 0.3rem 0 0;
+}
+/* The theme colours every span, so spans that should follow their parent say so */
+.dch-legend span,
+.dch-fig figcaption span {
+  color: inherit;
+}
+.dch-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.3rem;
+  vertical-align: -0.08rem;
+  background: var(--sw);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.25);
+}
+.dch-legend span.dash::before {
+  height: 0;
+  border-top: 1.5px dashed var(--dch-accent);
+  vertical-align: 0.2rem;
+  background: none;
+  box-shadow: none;
+}
+/* Key numbers for the year, under both figures. The rule above them is spaced like the
+   rule under the controls: 1rem on each side. */
+.dch-sum {
+  border-top: 1px solid var(--dch-line);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+.dch-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.4rem;
+  align-content: start;
+}
+@container (min-width: 700px) {
+  .dch-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.dch-tiles b {
+  display: block;
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.dch-tiles small {
+  display: block;
+  font-size: var(--dch-xs);
+  color: var(--dch-muted);
+  line-height: 1.35;
+}
+.dc-heat .dch-note {
+  font-size: var(--dch-xs) !important;
+  color: var(--dch-muted);
+  line-height: 1.5;
+  margin: 0.7rem 0 0;
+}
+
+/* City data (filled from the exported file): a table to compare the networks, then notes
+   and sources per network. The theme sets table cells, p, li and span, so these are specific. */
+#dc-heat-cities {
+  color: var(--dch-ink);
+}
+.dch-ctab-wrap {
+  overflow-x: auto;
+  margin: 0.6rem 0 0.3rem;
+}
+#dc-heat-cities .dch-ctab {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#dc-heat-cities .dch-ctab th,
+#dc-heat-cities .dch-ctab td {
+  font-size: var(--dch-xs);
+  line-height: 1.4;
+  padding: 0.35rem 0 0.35rem 0.8rem;
+  border-bottom: 1px solid var(--dch-line);
+  text-align: right;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+#dc-heat-cities .dch-ctab thead th {
+  font-weight: 400;
+  color: var(--dch-muted);
+  white-space: normal;
+  min-width: 4.5rem;
+  border-bottom-color: #8a8f8b;
+}
+#dc-heat-cities .dch-ctab th:first-child {
+  text-align: left;
+  padding-left: 0;
+  min-width: 0;
+}
+#dc-heat-cities .dch-ctab tbody th {
+  font-weight: 500;
+}
+#dc-heat-cities .dch-ctab tbody tr:last-child > * {
+  border-bottom: 0;
+}
+#dc-heat-cities .dch-none {
+  color: var(--dch-line);
+}
+#dc-heat-cities .dch-vt {
+  display: inline-block;
+  width: 0.7rem;
+  margin-left: 0.15rem;
+  font-size: 0.625rem;
+  color: var(--dch-muted);
+  text-align: left;
+  vertical-align: super;
+  line-height: 0;
+  cursor: help;
+}
+#dc-heat-cities .dch-what {
+  color: var(--dch-muted);
+}
+#dc-heat-cities .dch-key,
+#dc-heat-cities .dch-meta {
+  font-size: var(--dch-xs) !important;
+  line-height: 1.5;
+  color: var(--dch-muted);
+  margin: 0.2rem 0 0;
+}
+#dc-heat-cities .dch-chead {
+  font-size: var(--dch-m);
+  font-weight: 500;
+  margin: 1.4rem 0 0.3rem;
+}
+.dch-city summary {
+  cursor: pointer;
+  font-size: var(--dch-s);
+  margin: 0.3rem 0;
+}
+#dc-heat-cities .dch-cnote,
+#dc-heat-cities .dch-src li {
+  font-size: var(--dch-xs) !important;
+  line-height: 1.55;
+  margin: 0.2rem 0;
+}
+#dc-heat-cities .dch-cnote {
+  color: var(--dch-ink);
+}
+#dc-heat-cities .dch-ctab .dch-l {
+  text-align: left;
+  white-space: normal;
+}
+#dc-heat-cities .dch-ktab tbody th {
+  font-weight: 400;
+}
+#dc-heat-cities .dch-knotes {
+  margin: 0.3rem 0 0.4rem;
+  padding-left: 1.1rem;
+}
+#dc-heat-cities .dch-knotes li {
+  font-size: var(--dch-xs) !important;
+  line-height: 1.55;
+  margin: 0.15rem 0;
+}
+#dc-heat-cities .dch-knotes b {
+  font-weight: 500;
+}
+#dc-heat-cities .dch-src {
+  margin: 0.3rem 0 0.8rem;
+  padding-left: 1.1rem;
+  color: var(--dch-muted);
+}
+#dc-heat-cities .dch-meta {
+  margin-top: 1rem;
+}
+
+/* Key numbers: one line each */
+.dch-tiles small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Method flow (assets/js/dc-heat-method.js): numbered boxes joined by arrows, with the
+   assumptions beside the flow on wide screens. Same type scale as the figure. */
+.dch-method {
+  --dch-ink: #292e2c;
+  --dch-muted: #59605b;
+  --dch-line: #c9c9be;
+  --dch-shade: #eeeae3;
+  --dch-paper: #f5f0e8;
+  --dch-accent: #4b6271;
+  color: var(--dch-ink);
+  margin: 0.4rem 0 2rem;
+  container-type: inline-size;
+}
+/* The theme colours every span and div. Here they follow their box. */
+.dch-method span,
+.dch-method div {
+  color: inherit;
+}
+.dchm-side {
+  margin-top: 1.4rem !important;
+}
+@container (min-width: 700px) {
+  .dchm-side {
+    margin-top: 0 !important;
+    position: sticky;
+    top: 4.5rem;
+  }
+}
+.dchm-flow,
+.dchm-side {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@container (min-width: 700px) {
+  .dchm-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 1.6rem;
+    align-items: start;
+  }
+}
+.dchm-step {
+  position: relative;
+  border: 1px solid var(--dch-line);
+  border-radius: 4px;
+  background: var(--dch-paper);
+  padding: 0.6rem 0.8rem 0.7rem;
+  margin: 0;
+}
+.dchm-flow > .dchm-step + .dchm-step {
+  margin-top: 1.4rem;
+}
+/* Arrow between two boxes */
+.dchm-flow > .dchm-step + .dchm-step::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(-1.4rem - 1px);
+  height: calc(1.4rem - 3px);
+  border-left: 1.5px solid #8a8f8b;
+}
+.dchm-flow > .dchm-step + .dchm-step::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 3.5px);
+  top: -9px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid #8a8f8b;
+  border-bottom: 1.5px solid #8a8f8b;
+  transform: rotate(45deg);
+}
+.dchm-input,
+.dchm-year {
+  background: var(--dch-shade);
+}
+.dchm-result {
+  background: var(--dch-accent);
+  border-color: var(--dch-accent);
+}
+.dchm-notes {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--dch-line);
+  border-radius: 0;
+  padding: 0.6rem 0 0;
+}
+.dch-method .dchm-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--dch-ink);
+  margin: 0 0 0.35rem;
+}
+.dch-method .dchm-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: var(--dch-accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.dchm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+/* The theme sets p and li to 0.93rem !important */
+.dch-method .dchm-p,
+.dch-method .dchm-list li {
+  font-size: 0.8125rem !important;
+  line-height: 1.55;
+  color: var(--dch-ink);
+  margin: 0.25rem 0 0;
+}
+.dchm-list {
+  margin: 0.2rem 0 0;
+  padding-left: 1.1rem;
+}
+.dch-method .dchm-list li + li {
+  margin-top: 0.4rem;
+}
+.dchm-eqs {
+  margin: 0.4rem 0 0.1rem;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--dch-line);
+}
+.dchm-eq {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.dchm-eq + .dchm-eq {
+  margin-top: 0.2rem;
+}
+.dchm-eq span {
+  display: block;
+}
+.dchm-eq span.dchm-cont {
+  padding-left: 1rem;
+}
+.dchm-eq sub,
+.dchm-eq sup,
+.dchm-p sub,
+.dchm-p sup {
+  font-size: 0.75em;
+  line-height: 0;
+}
+.dchm-result .dchm-title,
+.dchm-result .dchm-p,
+.dchm-result .dchm-eq,
+.dch-method .dchm-result .dchm-title,
+.dch-method .dchm-result .dchm-p {
+  color: #fff;
+}
+.dchm-result .dchm-eqs {
+  border-left-color: rgba(255, 255, 255, 0.45);
+}
+.dch-method .dchm-result .dchm-num {
+  background: #fff;
+  color: var(--dch-accent);
+}
+
+/* Page text around the figure: the same scale as the figure */
+article:has(> .dc-heat) > p,
+article:has(> .dc-heat) > ul li {
+  font-size: 0.875rem !important;
+  line-height: 1.65;
+}
+article:has(> .dc-heat) > h2 {
+  font-size: 1.25rem;
+  font-weight: 400;
+  margin: 2rem 0 0.6rem;
+}
+#dc-heat-cities {
+  --dch-xs: 0.75rem;
+  --dch-s: 0.8125rem;
+  --dch-m: 0.875rem;
+  --dch-ink: #292e2c;
+  --dch-muted: #59605b;
+  --dch-line: #c9c9be;
+}
+
+/* Narrow screens: portrait diagram and year chart */
+@media (max-width: 640px) {
+  .dch-line {
+    display: block;
+  }
+  .dch-grp {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+  .dch-line > .dch-grp + .dch-grp {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .dch-grp > .dch-lab,
+  .dch-line > .dch-grp:first-child > .dch-lab {
+    flex: none;
+    width: 5.6rem;
+  }
+  .dc-heat .dch-panel .dch-morebtn {
+    margin: 0.15rem 0 0 6.3rem;
+  }
+  .dc-heat svg.dch-desk,
+  .dc-heat svg.dch-side {
+    display: none;
+  }
+  .dc-heat svg.dch-mob {
+    display: block;
+  }
+  .dc-heat .dch-mhead {
+    font-size: var(--dch-m) !important;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+    align-items: baseline;
+    margin: 0 0 0.4rem;
+  }
+  .dch-mhead b {
+    font-weight: 500;
+  }
+  .dch-mhead span {
+    color: var(--dch-muted);
+    font-size: var(--dch-s);
+  }
+  }

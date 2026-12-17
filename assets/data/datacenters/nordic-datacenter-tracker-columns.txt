@@ -1,4 +1,4 @@
-Nordic datacenter tracker, data as of 2026-10-16
+Nordic datacenter tracker, data as of 2026-12-16
 https://dfornis.github.io/projects/datacenter-tracker/
 Licence: CC BY 4.0. You may reuse the data if you credit the source.
 

@@ -3,8 +3,8 @@ layout: page
 title: Drivetrain transition policy scenarios
 description: Interactive policy scenarios for projected Swedish new-car sales shares by drivetrain.
 hide_description: true
-img: /assets/images/project-sketches/drivetrain-transitions.png
-importance: 2
+img: /assets/images/project-sketches/drivetrain-transitions-ev.png
+importance: 4
 permalink: /projects/drivetrain-demand-model/
 ---
 

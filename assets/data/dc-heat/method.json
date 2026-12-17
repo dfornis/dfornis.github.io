@@ -1,0 +1,293 @@
+{
+ "schema": "dc-heat-method/1",
+ "generated": "2026-12-14",
+ "source": "datacenter-pypsa data/manual/district-heating/site_dc_heat_method.md",
+ "commit": "d5fd53e+local changes",
+ "steps": [
+  {
+   "number": 1,
+   "title": "Data for each network",
+   "kind": "input",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "The data for each network come from a district heating inventory that I keep for my Nordic electricity model. The sources are listed under City data below. For each network, the inventory gives:"
+    },
+    {
+     "type": "list",
+     "items": [
+      "peak and average heat demand",
+      "the sources of heat, and the heat each of them produced over a year",
+      "for CHP plants, the electricity they produce per MW of heat",
+      "for heat pumps already in the network, their COP"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "A CHP (combined heat and power) plant produces heat and electricity at the same time. COP is explained in step 3."
+    },
+    {
+     "type": "text",
+     "text": "Part of the heat produced is lost in the pipes before it reaches the customers. The reported annual heat of each source is therefore scaled down by the same share, so that the sources together add up to the heat delivered. The data center's IT load, its cooling type, the supply temperature and the heat pump efficiency η are settings, not inventory values."
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Data center heat",
+   "kind": "step",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "The IT load is the electricity the servers use, in MW. All of it becomes heat. With air cooling, all the heat is assumed to be collected in water at about 30 °C. With liquid cooling, 75 % is assumed to be collected in water at about 50 °C, and the remaining 25 % goes to outdoor air. s is the share of the collected heat that is sent to the heat pump, 100 % unless changed. Q_dc is the heat sent to the heat pump:"
+    },
+    {
+     "type": "equations",
+     "items": [
+      [
+       "Q_dc = s × IT load (air cooling)"
+      ],
+      [
+       "Q_dc = s × 0.75 × IT load (liquid cooling)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Heat pump efficiency (COP)",
+   "kind": "step",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "COP is the heat a heat pump delivers divided by the electricity it uses. A COP of 3 means 3 MW of heat for 1 MW of electricity. The heat pump cools the data center water by 10 K and heats the network water from a return temperature of 45 °C to the supply temperature. A difference of 1 K is the same as a difference of 1 °C."
+    },
+    {
+     "type": "text",
+     "text": "The Lorenz COP is the highest COP that is physically possible between the two water flows. A real heat pump reaches a share η of it, 0.5 unless changed:"
+    },
+    {
+     "type": "equations",
+     "items": [
+      [
+       "COP = η × T_network / (T_network − T_dc)"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "T_network is the mean temperature of the network water while it is heated, plus 5 K. T_dc is the mean temperature of the data center water while it is cooled, minus 5 K. The 5 K is an assumed temperature difference in each heat exchanger, since heat only flows from a warmer side to a colder side. The mean is the logarithmic mean of the temperature in and the temperature out:"
+    },
+    {
+     "type": "equations",
+     "items": [
+      [
+       "T_mean = (T_out − T_in) / ln(T_out / T_in)"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "The logarithmic mean is a little lower than the ordinary average. All temperatures in the formulas are in kelvin (°C + 273.15). With air cooling and 100 °C supply, the COP is about 3.1."
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "How much heat the network can receive",
+   "kind": "step",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "D is the heat demand in the hour. M is the heat from waste incineration and industrial excess heat. This heat is produced in every hour, whatever the demand, and is called always-on heat. The heat pump can deliver at most what is left of the demand. Q_max is that amount:"
+    },
+    {
+     "type": "equations",
+     "items": [
+      [
+       "Q_max = D − M, or zero if M is larger than D"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "The setting \"Heat is received\" can limit Q_max further:"
+    },
+    {
+     "type": "list",
+     "items": [
+      "All year: Q_max as above.",
+      "Heating season: Q_max is zero in the 2,920 hours with the lowest demand, about the four warmest months.",
+      "Only to replace boilers: Q_max is at most the heat from fuel boilers and electric boilers in that hour."
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Heat pump output",
+   "kind": "step",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Q_in is the data center heat the heat pump takes in, E_hp is the electricity it uses and Q_out is the heat it delivers to the network. The heat pump delivers the heat it takes in plus its electricity:"
+    },
+    {
+     "type": "equations",
+     "items": [
+      [
+       "Q_out = Q_in + E_hp"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Since COP = Q_out / E_hp, the electricity is:"
+    },
+    {
+     "type": "equations",
+     "items": [
+      [
+       "E_hp = Q_in / (COP − 1)"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "If taking in all of Q_dc would give more than Q_max, the heat pump takes in less, so that Q_out equals Q_max. Then:"
+    },
+    {
+     "type": "equations",
+     "items": [
+      [
+       "Q_in = Q_max × (COP − 1) / COP"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "The data center heat that the heat pump does not take in, Q_dc − Q_in, goes to outdoor air."
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "title": "Order of the heat sources and displaced production",
+   "kind": "step",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Without the data center, the sources of heat in a network are used in a fixed order as demand rises. Always-on heat comes first, sources that run many hours a year come next, and sources that run only in the coldest hours come last. Each source has a capacity in MW. The next source starts when demand is higher than the sources before it can cover. The last source covers the rest of the demand."
+    },
+    {
+     "type": "text",
+     "text": "The capacity of each source is chosen so that the source produces its reported annual heat over the constructed year in step 8. It is therefore not the same as the installed capacity. Both are shown under City data."
+    },
+    {
+     "type": "text",
+     "text": "Peak plants with a known installed capacity are handled differently. They run at their installed capacity, but only in the coldest hours of the year. The number of hours is chosen so that their annual heat matches. Otherwise a peak plant would get a low capacity spread over many hours, and in the coldest hour it would produce far less than it does in reality."
+    },
+    {
+     "type": "text",
+     "text": "Heat from the heat pump replaces the sources from the end of the order: first the source that is used last, then the one before it, and so on. Always-on heat is never replaced. With \"Only to replace boilers\", only fuel boilers and electric boilers are replaced."
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "title": "Results for one hour",
+   "kind": "result",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Fuel boilers are assumed to turn 89 % of the fuel energy into heat. CHP plants are assumed to turn 89 % of the fuel energy into heat and electricity together. Electric boilers are assumed to turn 99 % of the electricity into heat. These are the same rounded values for all networks, not measured values. α is the electricity a CHP plant produces per MW of heat, for example 0.37 for a wood chip CHP plant. When a CHP plant produces less heat, it also produces less electricity, and it saves the fuel for both. Q is the heat the heat pump replaces in one source. What that saves depends on the source:"
+    },
+    {
+     "type": "equations",
+     "items": [
+      [
+       "Fuel saved in boilers = Q / 0.89"
+      ],
+      [
+       "Fuel saved in CHP = Q × (1 + α) / 0.89"
+      ],
+      [
+       "Lost CHP electricity = Q × α"
+      ],
+      [
+       "Electricity saved in other heat pumps = Q / COP of that heat pump"
+      ],
+      [
+       "Electricity saved in electric boilers = Q / 0.99"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "The change in electricity demand is what the rest of the power system has to supply. It adds the data center heat pump's electricity and the lost CHP electricity, and subtracts the electricity that other heat pumps and electric boilers no longer use:"
+    },
+    {
+     "type": "equations",
+     "items": [
+      [
+       "Change in electricity demand = E_hp + lost CHP electricity − electricity saved"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "title": "Annual totals",
+   "kind": "year",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "The annual figures repeat the calculation for every hour of a constructed year and add up the hours. The year is not a real weather year. The hours are sorted from the highest demand to the lowest, and demand follows a smooth curve. h is the hour, from 0 for the coldest hour to 8,760. D_max is the demand in the coldest hour and D_avg the average demand, both from the inventory. D_min is the demand in the warmest hour, assumed to be a quarter of D_avg. The demand in hour h is:"
+    },
+    {
+     "type": "equations",
+     "items": [
+      [
+       "D(h) = D_min + (D_max − D_min) × (1 − h / 8,760)^k"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "k sets how fast demand falls from the coldest hour. It is chosen so that the average over the year equals D_avg. The supply temperature is assumed to go from 70 °C at the lowest demand to 100 °C at the highest, in proportion to demand:"
+    },
+    {
+     "type": "equations",
+     "items": [
+      [
+       "T_supply(h) = 70 °C + 30 K × (D(h) − D_min) / (D_max − D_min)"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Over the year this gives an average supply temperature of 77–80 °C, depending on the network. The Swedish average is about 84 °C, so the annual COP here is somewhat higher than a typical Swedish network would get."
+    }
+   ]
+  },
+  {
+   "number": null,
+   "title": "Key simplifications",
+   "kind": "notes",
+   "blocks": [
+    {
+     "type": "list",
+     "items": [
+      "No electricity prices: In reality the order of the sources changes with the electricity price. Electric boilers mainly run when electricity is cheap, and they may stand still in the coldest hours if electricity is expensive then. Operators can also stop taking data center heat when electricity is expensive, to keep CHP plants running. Here each source has a fixed place in the order. Its annual heat matches the reported value, but its output in a given hour can differ a lot from reality.",
+      "Size of the data centers: IT loads are chosen per network for illustration, not taken from specific projects. For Espoo planned, 80 MW gives about 46 % of annual heat with air cooling and about 32 % with liquid cooling. Fortum expects about 40 %.",
+      "Heat pumps with several stages: The Lorenz COP describes large district heating heat pumps that heat the water in several stages. A heat pump with one stage that delivers all its heat at the supply temperature has a lower COP.",
+      "Fans, chillers and pumps: Electricity for cooling fans, chillers and network pumps is left out. Recovering heat can save some cooling electricity in the data center, while pumping the water costs some, so the two partly cancel. Both are small compared with the heat pump's electricity use.",
+      "Flue gas condensation: Some biomass plants also recover heat from the water vapour in their flue gas. They get more heat per unit of fuel than the 89 % assumed here, sometimes more than 100 % of the fuel's energy as usually counted. For those plants, the fuel savings are overstated by up to about 15 %."
+     ]
+    }
+   ]
+  }
+ ]
+}

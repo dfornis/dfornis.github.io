@@ -5,7 +5,7 @@
   "year": 2035,
   "metric": "Estimated grid-side capacity (MW)",
   "scope": "Projects with announced operation by 2035",
-  "source": "Nordic datacenter tracker",
+  "source": "Nordic data center tracker",
   "source_url": "/projects/datacenter-tracker/#dc-scenario-map",
   "source_hashes": {
     "scenario_zone.json": "6053f885a2a49b078fd6574cee78f511952b5ebaa471603fa6cb625382d084b1",

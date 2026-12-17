@@ -3904,7 +3904,7 @@ html:has(.pf-v2) {
   }
 }
 
-/* Datacenter scenarios in the runs */
+/* Data center scenarios in the runs */
 .pf-dcscen {
   margin: 1.4rem 0 1.8rem;
 }
@@ -3988,7 +3988,7 @@ html:has(.pf-v2) {
   }
 }
 
-/* Grid-operator row in the datacenter table */
+/* Grid-operator row in the data center table */
 .pf-v2 .pf-dcscen-grid th,
 .pf-v2 .pf-dcscen-grid td {
   color: var(--pf-secondary);
@@ -4112,7 +4112,7 @@ html:has(.pf-v2) {
   white-space: nowrap;
 }
 
-/* Notes under the datacenter table */
+/* Notes under the data center table */
 .pf-dcscen-notes {
   margin-top: 0.3rem;
 }

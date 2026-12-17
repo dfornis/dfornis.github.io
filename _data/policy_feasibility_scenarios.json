@@ -32,7 +32,7 @@
   "price_scale_max": 100,
   "reference": {
     "id": "none",
-    "label": "Reference, no new datacenters in the Nordics",
+    "label": "Reference, no new data centers in the Nordics",
     "values": {
       "price_se": 62.0,
       "price_se3": 62.6,
@@ -133,7 +133,7 @@
     ]
   },
   "coverage": {
-    "text": "In the model, onshore wind with the same annual output as the datacenters’ annual use covers about 70% of their use in the same hour. Twice as much onshore wind covers about 87%. New nuclear covers almost all of it. A requirement to match use hour by hour would therefore favour generation that does not depend on the weather, such as nuclear power. That could change which actors support a generation requirement.",
+    "text": "In the model, onshore wind with the same annual output as the data centers’ annual use covers about 70% of their use in the same hour. Twice as much onshore wind covers about 87%. New nuclear covers almost all of it. A requirement to match use hour by hour would therefore favour generation that does not depend on the weather, such as nuclear power. That could change which actors support a generation requirement.",
     "items": [
       {
         "label": "Solar",
@@ -197,7 +197,7 @@
     },
     {
       "label": "Datacenters",
-      "value": "Nordic datacenter tracker, Central scenario for 2035, see the table under “Model runs for 2035” above."
+      "value": "Nordic data center tracker, Central scenario for 2035, see the table under “Model runs for 2035” above."
     }
   ],
   "mix": {
@@ -236,7 +236,7 @@
     "runs": [
       {
         "id": "reference",
-        "label": "Reference, no new datacenters in the Nordics",
+        "label": "Reference, no new data centers in the Nordics",
         "values": {
           "hydro": 67.8,
           "nuclear": 49.7,
@@ -484,7 +484,7 @@
           "label": "Hydro and thermal"
         }
       ],
-      "note": "Right of the line: more generation or imports than in the reference run. Left: less. The total is close to the datacenters’ electricity use in Sweden in the Central scenario (17 TWh), except in T2, where few new datacenters open in Sweden. All four runs include the Central scenario’s new datacenters in Norway and Finland, about 36 TWh, which the reference does not.",
+      "note": "Right of the line: more generation or imports than in the reference run. Left: less. The total is close to the data centers’ electricity use in Sweden in the Central scenario (17 TWh), except in T2, where few new data centers open in Sweden. All four runs include the Central scenario’s new data centers in Norway and Finland, about 36 TWh, which the reference does not.",
       "lo": -5.0,
       "hi": 20.0
     }
@@ -569,7 +569,7 @@
   "dc_scenarios": {
     "title": "Datacenter electricity use in the runs",
     "text": [
-      "The new datacenters come from the Nordic datacenter tracker, which lists announced projects with their stated capacity and expected opening year. Not every announced project will be built. I therefore weight each project by how far it has come, following the medium-growth scenario in EPRI (2026). Projects under construction or with an investment decision count in full. Projects with a dated plan, or a further phase on a campus that is already being built, count at 75%. Announcements without a date count at 10%. This is the Central scenario, and all four trajectories are run with it.",
+      "The new data centers come from the Nordic data center tracker, which lists announced projects with their stated capacity and expected opening year. Not every announced project will be built. I therefore weight each project by how far it has come, following the medium-growth scenario in EPRI (2026). Projects under construction or with an investment decision count in full. Projects with a dated plan, or a further phase on a campus that is already being built, count at 75%. Announcements without a date count at 10%. This is the Central scenario, and all four trajectories are run with it.",
       "All announced counts every announced project in full. I run it only without a policy response (T0), as a stress test."
     ],
     "columns": ["Sweden", "Norway", "Finland"],
@@ -613,7 +613,7 @@
         ]
       }
     ],
-    "caption": "Electricity use added by new datacenters between 2025 and 2035, in TWh a year. The figures in brackets are grid-side capacity in GW: the most power the sites would draw from the grid, including cooling, not only the servers. The tracker’s lower estimates of capacity and opening year are used. Sweden’s datacenters used about 3 TWh in 2025.",
+    "caption": "Electricity use added by new data centers between 2025 and 2035, in TWh a year. The figures in brackets are grid-side capacity in GW: the most power the sites would draw from the grid, including cooling, not only the servers. The tracker’s lower estimates of capacity and opening year are used. Sweden’s data centers used about 3 TWh in 2025.",
     "epri": {
       "label": "EPRI (2026)",
       "url": "https://esca.epri.com/products/3002034696/"
@@ -623,7 +623,7 @@
       "use": "Not forecasts",
       "values": ["7.3 GW in the queue", "4.2 GW reserved, 8.8 GW in the queue", "Almost 5 GW contracted"]
     },
-    "grid_note": "The grid operators’ figures measure different things. Sweden: datacenter applications in Svenska kraftnät’s queue, October 2026. Norway: capacity reserved for datacenters and capacity in the queue, from Statnett’s market analysis, October 2026. Finland: datacenter projects with signed connection agreements, including distribution grids, August 2026.",
+    "grid_note": "The grid operators’ figures measure different things. Sweden: data center applications in Svenska kraftnät’s queue, October 2026. Norway: capacity reserved for data centers and capacity in the queue, from Statnett’s market analysis, October 2026. Finland: data center projects with signed connection agreements, including distribution grids, August 2026.",
     "grid_sources": [
       {
         "label": "Svenska kraftnät",
@@ -638,6 +638,6 @@
         "url": "https://www.fingrid.fi/en/news/news/2026/electricity-consumption-is-set-to-increase-sharply--more-balancing-power-will-also-be-needed/"
       }
     ],
-    "lead": "All four trajectories are run with the Central datacenter scenario, which weights each project in the Nordic datacenter tracker by how far it has come. All announced counts every project in full and is run only without a policy response (T0), as a stress test. How the weights are set is described under “Electricity use in the model” below."
+    "lead": "All four trajectories are run with the Central data center scenario, which weights each project in the Nordic data center tracker by how far it has come. All announced counts every project in full and is run only without a policy response (T0), as a stress test. How the weights are set is described under “Electricity use in the model” below."
   }
 }

@@ -32,7 +32,7 @@
   <header id="pf-top" class="pf-intro pf-reveal">
     <p>
       I developed this framework to help modellers and scenario practitioners in government and academia assess the political feasibility of policy
-      assumptions before they enter energy and climate models. Here I apply it to policy responses to rapid datacenter expansion in Sweden. The tested
+      assumptions before they enter energy and climate models. Here I apply it to policy responses to rapid data center expansion in Sweden. The tested
       trajectories are then used in adopted-policy and exploratory scenarios in a power system model of the Nordic countries built with PyPSA.
     </p>
     <p class="pf-caption">
@@ -128,7 +128,7 @@
         <figcaption>
           {{ site.data.policy_feasibility_context.metric }}.<br>
           Announced projects by {{ site.data.policy_feasibility_context.year }}.<br>
-          <a href="{{ site.data.policy_feasibility_context.source_url | relative_url }}">Nordic datacenter tracker, All announced</a>
+          <a href="{{ site.data.policy_feasibility_context.source_url | relative_url }}">Nordic data center tracker, All announced</a>
           · {{ site.data.policy_feasibility_context.snapshot_date | date: '%-d %B %Y' }}
         </figcaption>
       </figure>
@@ -136,8 +136,8 @@
         <h3>Why the rules are contested</h3>
         <ul class="pf-contested">
           <li>
-            If all announced datacenter projects in the
-            <a href="{{ '/projects/datacenter-tracker/' | relative_url }}">Nordic datacenter tracker</a> are built, they would add about
+            If all announced data center projects in the
+            <a href="{{ '/projects/datacenter-tracker/' | relative_url }}">Nordic data center tracker</a> are built, they would add about
             {% assign ann = site.data.policy_feasibility_scenarios.dc_scenarios.rows | where: 'id', 'announced' | first -%}
             {{- ann.values[0].twh | round }} TWh to Swedish electricity use by 2035, roughly a quarter of today’s use.
           </li>
@@ -146,7 +146,7 @@
             and build.
           </li>
           <li>
-            If generation and grids do not keep up, electricity prices rise for households and industry. How much new datacenters should add to supply
+            If generation and grids do not keep up, electricity prices rise for households and industry. How much new data centers should add to supply
             is therefore a political question.
           </li>
         </ul>
@@ -185,7 +185,7 @@
           <p>
             The idea already has a place in EU law. Renewable hydrogen must be produced with electricity from installations that started operating at
             most 36 months before the electrolyser, matched monthly and, from 2030, hour by hour (Delegated Regulation (EU) 2023/1184). For
-            datacenters, Fingrid has argued that moving existing resources between contracts does not add capacity, and EcoDataCenter favours
+            data centers, Fingrid has argued that moving existing resources between contracts does not add capacity, and EcoDataCenter favours
             requirements that lead to new generation. Svenska kraftnät’s proposal is broader and concerns fossil-free generation in general.
           </p>
           <p>
@@ -257,7 +257,7 @@
     </p>
     <div class="pf-links">
       <a href="{{ '/projects/political-feasibility/evidence/' | relative_url }}">Sources and evidence</a
-      ><a href="{{ '/projects/datacenter-tracker/' | relative_url }}">Nordic datacenter tracker</a>
+      ><a href="{{ '/projects/datacenter-tracker/' | relative_url }}">Nordic data center tracker</a>
     </div>
   </div>
   <script type="application/json" id="pf-case-data">

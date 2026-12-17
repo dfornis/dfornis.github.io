@@ -759,6 +759,7 @@
         // The map's year control uses the same annual model results as the chart.
         if (timeline?.timeline) map?.setTimeline?.(timeline.timeline);
       }
+      if (global.DCTrackerJobs) await global.DCTrackerJobs.mount(document.getElementById("dc-jobs"), data);
     } catch (error) {
       status.textContent = "Could not load tracker: " + error.message;
       status.setAttribute("role", "alert");

@@ -53,27 +53,27 @@
       "summary_sv": "EcoDataCenter förordar incitament och krav som leder till ny elproduktion och stärker elförsörjningen. Företaget kritiserar samtidigt vissa anslutningskrav som hinder för investeringar."
     },
     "E14": {
-      "type": "Rules for new datacenter applications",
+      "type": "Rules for new data center applications",
       "summary_sv": "Irlands regler för nya datacenteransökningar på minst 10 MVA kräver styrbar produktion eller lagring på plats eller elektriskt nära. Kapaciteten ska motsvara avtalad maximal anslutningseffekt, justerad för tillgänglighet. Anläggningen ska mätas separat och delta på elmarknaden."
     },
     "E15": {
-      "type": "Rules for new datacenter applications",
+      "type": "Rules for new data center applications",
       "summary_sv": "Irland kräver att nya datacenteransökningar på minst 1 MVA täcker minst 80 procent av sin årsenergi med ny förnybar elproduktion i landet. Energikravet har en övergångstid på sex år från anslutning."
     },
     "E16": {
-      "type": "Rules for new datacenter applications",
+      "type": "Rules for new data center applications",
       "summary_sv": "De irländska reglerna prioriterar elektrisk närhet framför ett visst geografiskt avstånd. Anslutning till samma nätnod föredras. Systemoperatören kan godkänna en större gemensam produktions- eller lagringsanläggning efter prövning."
     },
     "E17": {
-      "type": "Rules for new datacenter applications",
+      "type": "Rules for new data center applications",
       "summary_sv": "De irländska reglerna utesluter kapacitet som redan är i drift eller tidigare har kontrakterats. Hur stor del av en anläggnings effekt som får räknas med beror bland annat på tillgänglighet och energibegränsningar."
     },
     "E18": {
-      "type": "Rules for new datacenter applications",
+      "type": "Rules for new data center applications",
       "summary_sv": "I Irland knyts en stegvis ökning av datacentrets anslutningseffekt till att motsvarande produktions- eller lagringskapacitet tas i drift. CRU uppmuntrar även anläggningar som kan använda bränslen med låga eller inga utsläpp i framtiden."
     },
     "E19": {
-      "type": "Rules for new datacenter applications",
+      "type": "Rules for new data center applications",
       "summary_sv": "De nya irländska reglerna gäller nya ansökningar. Tidigare mottagna och redan behandlade ansökningar fortsätter under CRU/21/124."
     },
     "E20": {
@@ -389,7 +389,7 @@
       "summary_sv": "Hedeler, Hellsmark och Söderholm undersöker hur styrmedel påverkar resurser, uppfattningar och intressen i den svenska biodrivmedelsindustrin. Det belyser hur tidigare politiska beslut formar förutsättningarna för senare beslut."
     },
     "L26": {
-      "type": "Study of datacenter governance in Amsterdam",
+      "type": "Study of data center governance in Amsterdam",
       "summary_sv": "Monstadt och Saltzman undersöker hur datacenters mark- och resursanspråk blir politiska frågor. Studien kopplar lokal konflikt och protester till regional och nationell styrning av etableringar."
     }
   },
