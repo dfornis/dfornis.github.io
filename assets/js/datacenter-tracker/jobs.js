@@ -70,8 +70,9 @@
       const plot = svg.append("g");
       const gridG = plot.append("g").attr("class", "dc-timeline-grid");
       const axisG = plot.append("g").attr("class", "dc-timeline-axis");
-      const unitText = plot.append("text").attr("class", "dc-timeline-unit").attr("x", -36).attr("y", -14);
+      const unitText = plot.append("text").attr("class", "dc-timeline-unit").attr("x", -36).attr("y", -30);
       const xLabel = plot.append("text").attr("class", "dc-timeline-unit").attr("text-anchor", "end");
+      const curvesG = plot.append("g").attr("class", "dc-jobs-curves");
       const linesG = plot.append("g").attr("class", "dc-jobs-lines");
       const pointsG = plot.append("g").attr("class", "dc-jobs-points");
       const clipG = plot.append("g").attr("class", "dc-jobs-clipped");
@@ -94,7 +95,7 @@
         svg.select("title").text(perMw ? "Operating jobs per MW of site capacity, by project" : "Operating jobs and site capacity, by project");
         const width = Math.max(300, chart.clientWidth);
         const compact = width < 560;
-        const m = { left: 40, right: 16, top: 30, bottom: 44 };
+        const m = { left: 40, right: 16, top: 46, bottom: 44 };
         const plotW = width - m.left - m.right;
         const plotH = compact ? 260 : 330;
         svg.attr("viewBox", `0 0 ${width} ${plotH + m.top + m.bottom}`);
@@ -117,7 +118,10 @@
           y.domain([0, top]).nice(compact ? 4 : 6);
         }
         const yTop = y.domain()[1];
-        const yv = (v) => y(Math.min(v, yTop));
+        // Points above a cut scale sit in a row above the top line.
+        const ABOVE = -14;
+        const yv = (v) => (clip !== null && v > yTop ? ABOVE : y(v));
+        const yLine = (v) => y(Math.min(v, yTop));
         gridG.transition(t).call(d3.axisLeft(y).ticks(compact ? 4 : 6).tickSize(-plotW).tickFormat((v) => v.toLocaleString("en-US")));
         axisG.attr("transform", `translate(0,${plotH})`).transition(t)
           .call(d3.axisBottom(x).ticks(compact ? 4 : 6).tickFormat((v) => v.toLocaleString("en-US")).tickSize(4).tickPadding(6));
@@ -129,13 +133,20 @@
         const segments = jobs.points.flatMap((p) => {
           const cx = x(p.site_mw), cy = yv(mid(p));
           const out = [];
-          if (p.bound === "range") out.push({ key: p.figure_id + ":y", p, x1: cx, x2: cx, y1: yv(lo(p)), y2: yv(hi(p)) });
+          if (cy < 0) return out;
+          if (p.bound === "range") out.push({ key: p.figure_id + ":y", p, x1: cx, x2: cx, y1: yLine(lo(p)), y2: yLine(hi(p)) });
           if (p.bound === "lower") out.push({ key: p.figure_id + ":y", p, x1: cx, x2: cx, y1: cy, y2: Math.max(0, cy - BOUND_PX), arrow: true });
           if (p.bound === "upper") out.push({ key: p.figure_id + ":y", p, x1: cx, x2: cx, y1: cy, y2: Math.min(plotH, cy + BOUND_PX), arrow: true });
-          if (p.site_mw_low !== p.site_mw_high) out.push({ key: p.figure_id + ":x", p, x1: x(p.site_mw_low), x2: x(p.site_mw_high),
-            y1: perMw ? yv(p.jobs_per_mw_at_site_mw_low) : cy, y2: perMw ? yv(p.jobs_per_mw_at_site_mw_high) : cy });
           return out;
         });
+        // Capacity ranges: flat in the jobs view, a curve in the jobs per MW view. Both use the same samples,
+        // so the switch between views can be animated.
+        const ranged = jobs.points.filter((p) => Array.isArray(p.site_mw_curve) && p.site_mw_curve.length > 1);
+        const pathFor = (p) => d3.line().x((c) => x(c[0])).y((c) => (perMw ? yLine(c[1]) : yv(mid(p))))(p.site_mw_curve);
+        curvesG.selectAll("path").data(ranged, (p) => p.figure_id)
+          .join((enter) => enter.append("path").attr("class", "dc-jobs-mw-range").attr("d", pathFor))
+          .style("stroke", (p) => `var(--dc-country-${p.country})`)
+          .transition(t).attr("d", pathFor);
         linesG.selectAll("line").data(segments, (s) => s.key)
           .join((enter) => enter.append("line").attr("x1", (s) => s.x1).attr("x2", (s) => s.x2).attr("y1", (s) => s.y1).attr("y2", (s) => s.y2))
           .attr("class", (s) => (s.arrow ? "dc-jobs-range dc-jobs-bound" : "dc-jobs-range"))
@@ -164,8 +175,8 @@
         }
         clipG.selectAll("text").data(groups, (g) => g[0].figure_id)
           .join("text").attr("class", "dc-jobs-clip-label")
-          .attr("x", (g) => x(g[g.length - 1].site_mw) + 8).attr("y", 4)
-          .text((g) => `↑ ${g.map((p) => ratio(mid(p))).join(" · ")}`);
+          .attr("x", (g) => x(g[g.length - 1].site_mw) + 9).attr("y", ABOVE + 4)
+          .text((g) => `↑ ${g.map((p) => num(mid(p), 1)).join(" · ")}`);
         if (selected) show(selected);
       }
 
@@ -226,7 +237,7 @@
       } else {
         const p = { figure_type: kind === "shared" ? "announced" : kind };
         icon.append("path").attr("class", "dc-jobs-point" + (kind === "shared" ? " dc-jobs-shared" : ""))
-          .attr("d", d3.symbol().type(p.figure_type === "observed" ? d3.symbolSquare : d3.symbolCircle).size(58)());
+          .attr("d", d3.symbol().type(p.figure_type === "observed" ? d3.symbolSquare : p.figure_type === "estimate" ? d3.symbolDiamond2 : d3.symbolCircle).size(58)());
       }
       item.prepend(icon.node());
     });

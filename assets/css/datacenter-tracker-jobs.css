@@ -12,6 +12,8 @@
 .dc-jobs-chart svg { display: block; width: 100%; height: auto; overflow: visible; font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; }
 .dc-jobs-range { stroke-width: 1.6; stroke-linecap: round; stroke-opacity: 0.7; }
 .dc-jobs-bound { stroke-dasharray: 2 3; stroke-opacity: 0.9; }
+/* A capacity range is drawn lighter than a jobs range, so a long one does not read as a trend line. */
+.dc-jobs-mw-range { fill: none; stroke-width: 1.2; stroke-opacity: 0.4; stroke-linecap: round; }
 .dc-jobs-point { fill: var(--dc-jobs-colour, var(--dc-chart-muted)); stroke: var(--dc-chart-paper); stroke-width: 1.2; cursor: pointer; }
 .dc-jobs-point.dc-jobs-shared { fill: var(--dc-chart-paper); stroke: var(--dc-jobs-colour, var(--dc-chart-text)); stroke-width: 1.8; }
 .dc-jobs-point.dc-jobs-selected { stroke: var(--dc-chart-text); stroke-width: 2.2; }

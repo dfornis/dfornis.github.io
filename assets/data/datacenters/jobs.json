@@ -7,7 +7,7 @@
     "sources": "777dddd6f63adc9636d96c600ada14c6b6e8965e059ee817bec0d88817b70a6d",
     "land_employment": "ec585969c6dd6d7fdb4c77c4d41f2e68f4791cdc4febe156935643e329648d6c",
     "model": "4607599a0c3281205f7c298691d950eb3c208c51291abdb9df29b1f8214867b3",
-    "tracker": "03c7c0b5285f62d63caa0b1b788dde10a6544df18aa7b611a588d493daf6c22d",
+    "tracker": "bec2cc159aff324eb431c78e5b5a4dc8b392b88a79675b8bd6c373e9920fd672",
     "method": "095a9826a2a6a824ac83bf0df0763fce41d1c84277ef58f8bba3a0a48f7cbff8"
   },
   "jobs_per_mw_clip": 3,
@@ -33,8 +33,7 @@
       "jobs_per_mw_low": 11.493,
       "jobs_per_mw_high": 11.493,
       "jobs_per_mw": 11.493,
-      "jobs_per_mw_at_site_mw_low": 11.493,
-      "jobs_per_mw_at_site_mw_high": 11.493,
+      "site_mw_curve": null,
       "reported_value": "77 personer som har TEL-Rjukan som sin faste arbeidsplass",
       "shared_figure": false,
       "source_urls": [
@@ -65,8 +64,7 @@
       "jobs_per_mw_low": 2,
       "jobs_per_mw_high": 2,
       "jobs_per_mw": 2,
-      "jobs_per_mw_at_site_mw_low": 2,
-      "jobs_per_mw_at_site_mw_high": 2,
+      "site_mw_curve": null,
       "reported_value": "the facility is expected to employ around 20 team members",
       "shared_figure": false,
       "source_urls": [
@@ -98,8 +96,7 @@
       "jobs_per_mw_low": 4.848,
       "jobs_per_mw_high": 4.848,
       "jobs_per_mw": 4.848,
-      "jobs_per_mw_at_site_mw_low": 4.848,
-      "jobs_per_mw_at_site_mw_high": 4.848,
+      "site_mw_curve": null,
       "reported_value": "80 personer som har datasenteret SVG-Rennesøy som sin faste arbeidsplass",
       "shared_figure": false,
       "source_urls": [
@@ -130,8 +127,7 @@
       "jobs_per_mw_low": 3.657,
       "jobs_per_mw_high": 3.657,
       "jobs_per_mw": 3.657,
-      "jobs_per_mw_at_site_mw_low": 3.657,
-      "jobs_per_mw_at_site_mw_high": 3.657,
+      "site_mw_curve": null,
       "reported_value": "98 personer har datasenteret som fast arbeidsplass",
       "shared_figure": false,
       "source_urls": [
@@ -162,8 +158,7 @@
       "jobs_per_mw_low": 0.833,
       "jobs_per_mw_high": 0.833,
       "jobs_per_mw": 0.833,
-      "jobs_per_mw_at_site_mw_low": 0.833,
-      "jobs_per_mw_at_site_mw_high": 0.833,
+      "site_mw_curve": null,
       "reported_value": "cirka 30 faste arbeidsplasser når anlegget er i drift",
       "shared_figure": false,
       "source_urls": [
@@ -194,8 +189,7 @@
       "jobs_per_mw_low": 2.439,
       "jobs_per_mw_high": 2.439,
       "jobs_per_mw": 2.439,
-      "jobs_per_mw_at_site_mw_low": 2.439,
-      "jobs_per_mw_at_site_mw_high": 2.439,
+      "site_mw_curve": null,
       "reported_value": "ungefär 100 personer",
       "shared_figure": false,
       "source_urls": [
@@ -230,8 +224,7 @@
       "jobs_per_mw_low": 0.5,
       "jobs_per_mw_high": 0.833,
       "jobs_per_mw": 0.667,
-      "jobs_per_mw_at_site_mw_low": 0.667,
-      "jobs_per_mw_at_site_mw_high": 0.667,
+      "site_mw_curve": null,
       "reported_value": "omkring 30-50 faste arbejdspladser",
       "shared_figure": false,
       "source_urls": [
@@ -262,8 +255,7 @@
       "jobs_per_mw_low": 1.667,
       "jobs_per_mw_high": 1.667,
       "jobs_per_mw": 1.667,
-      "jobs_per_mw_at_site_mw_low": 1.667,
-      "jobs_per_mw_at_site_mw_high": 1.667,
+      "site_mw_curve": null,
       "reported_value": "omkring 100 medarbejdere ... på linje med det nuværende anlæg",
       "shared_figure": false,
       "source_urls": [
@@ -295,8 +287,7 @@
       "jobs_per_mw_low": null,
       "jobs_per_mw_high": 1.389,
       "jobs_per_mw": 1.389,
-      "jobs_per_mw_at_site_mw_low": 1.389,
-      "jobs_per_mw_at_site_mw_high": 1.389,
+      "site_mw_curve": null,
       "reported_value": "upp till ett hundratal personer på plats",
       "shared_figure": false,
       "source_urls": [
@@ -332,8 +323,7 @@
       "jobs_per_mw_low": 1.25,
       "jobs_per_mw_high": null,
       "jobs_per_mw": 1.25,
-      "jobs_per_mw_at_site_mw_low": 1.25,
-      "jobs_per_mw_at_site_mw_high": 1.25,
+      "site_mw_curve": null,
       "reported_value": "more than 100 jobs will be created during the operational phase",
       "shared_figure": false,
       "source_urls": [
@@ -364,8 +354,7 @@
       "jobs_per_mw_low": 1.042,
       "jobs_per_mw_high": 1.042,
       "jobs_per_mw": 1.042,
-      "jobs_per_mw_at_site_mw_low": 1.042,
-      "jobs_per_mw_at_site_mw_high": 1.042,
+      "site_mw_curve": null,
       "reported_value": "rundt 100 være knyttet direkte til anlegget",
       "shared_figure": false,
       "source_urls": [
@@ -398,8 +387,7 @@
       "jobs_per_mw_low": 2.037,
       "jobs_per_mw_high": 2.037,
       "jobs_per_mw": 2.037,
-      "jobs_per_mw_at_site_mw_low": 2.037,
-      "jobs_per_mw_at_site_mw_high": 2.037,
+      "site_mw_curve": null,
       "reported_value": "I dag jobber det 220 personer fast på datasenteret i forbindelse med den videre driften",
       "shared_figure": false,
       "source_urls": [
@@ -432,8 +420,7 @@
       "jobs_per_mw_low": 1.667,
       "jobs_per_mw_high": null,
       "jobs_per_mw": 1.667,
-      "jobs_per_mw_at_site_mw_low": 1.667,
-      "jobs_per_mw_at_site_mw_high": 1.667,
+      "site_mw_curve": null,
       "reported_value": "minimum 200 faste årsverk knyttet til datasenteret hvis 120MW går i drift",
       "shared_figure": false,
       "source_urls": [
@@ -464,8 +451,7 @@
       "jobs_per_mw_low": 0.25,
       "jobs_per_mw_high": 0.25,
       "jobs_per_mw": 0.25,
-      "jobs_per_mw_at_site_mw_low": 0.25,
-      "jobs_per_mw_at_site_mw_high": 0.25,
+      "site_mw_curve": null,
       "reported_value": "approximately 30 full-time positions on site",
       "shared_figure": false,
       "source_urls": [
@@ -498,8 +484,7 @@
       "jobs_per_mw_low": 0.481,
       "jobs_per_mw_high": 0.801,
       "jobs_per_mw": 0.641,
-      "jobs_per_mw_at_site_mw_low": 0.641,
-      "jobs_per_mw_at_site_mw_high": 0.641,
+      "site_mw_curve": null,
       "reported_value": "noin 60–100 suoraa työpaikkaa",
       "shared_figure": false,
       "source_urls": [
@@ -530,8 +515,7 @@
       "jobs_per_mw_low": 1.333,
       "jobs_per_mw_high": null,
       "jobs_per_mw": 1.333,
-      "jobs_per_mw_at_site_mw_low": 1.333,
-      "jobs_per_mw_at_site_mw_high": 1.333,
+      "site_mw_curve": null,
       "reported_value": "mer än 200 personer",
       "shared_figure": false,
       "source_urls": [
@@ -567,8 +551,7 @@
       "jobs_per_mw_low": 0.822,
       "jobs_per_mw_high": 1.667,
       "jobs_per_mw": 1.244,
-      "jobs_per_mw_at_site_mw_low": 1.244,
-      "jobs_per_mw_at_site_mw_high": 1.244,
+      "site_mw_curve": null,
       "reported_value": "142–288 täysipäivästä työntekijää",
       "shared_figure": true,
       "source_urls": [
@@ -599,8 +582,7 @@
       "jobs_per_mw_low": 0.781,
       "jobs_per_mw_high": 1.042,
       "jobs_per_mw": 0.911,
-      "jobs_per_mw_at_site_mw_low": 0.911,
-      "jobs_per_mw_at_site_mw_high": 0.911,
+      "site_mw_curve": null,
       "reported_value": "The first phase alone is estimated to create approximately 150–200 permanent, highly skilled jobs",
       "shared_figure": false,
       "source_urls": [
@@ -632,8 +614,7 @@
       "jobs_per_mw_low": 0.916,
       "jobs_per_mw_high": 1.389,
       "jobs_per_mw": 1.153,
-      "jobs_per_mw_at_site_mw_low": 1.153,
-      "jobs_per_mw_at_site_mw_high": 1.153,
+      "site_mw_curve": null,
       "reported_value": "190–288 täysipäivästä työntekijää",
       "shared_figure": true,
       "source_urls": [
@@ -664,8 +645,7 @@
       "jobs_per_mw_low": 1.087,
       "jobs_per_mw_high": 1.087,
       "jobs_per_mw": 1.087,
-      "jobs_per_mw_at_site_mw_low": 1.087,
-      "jobs_per_mw_at_site_mw_high": 1.087,
+      "site_mw_curve": null,
       "reported_value": "rundt 250 personer vil ha datasenteret som fast arbeidsplass",
       "shared_figure": false,
       "source_urls": [
@@ -698,8 +678,7 @@
       "jobs_per_mw_low": 0.825,
       "jobs_per_mw_high": 1.25,
       "jobs_per_mw": 1.037,
-      "jobs_per_mw_at_site_mw_low": 1.037,
-      "jobs_per_mw_at_site_mw_high": 1.037,
+      "site_mw_curve": null,
       "reported_value": "190–288 täysipäiväistä työntekijää",
       "shared_figure": true,
       "source_urls": [
@@ -731,8 +710,7 @@
       "jobs_per_mw_low": 0.4,
       "jobs_per_mw_high": null,
       "jobs_per_mw": 0.4,
-      "jobs_per_mw_at_site_mw_low": 0.4,
-      "jobs_per_mw_at_site_mw_high": 0.4,
+      "site_mw_curve": null,
       "reported_value": "over 100 direkte arbeidsplasser i driftsfasen",
       "shared_figure": false,
       "source_urls": [
@@ -763,8 +741,7 @@
       "jobs_per_mw_low": 2,
       "jobs_per_mw_high": null,
       "jobs_per_mw": 2,
-      "jobs_per_mw_at_site_mw_low": 2,
-      "jobs_per_mw_at_site_mw_high": 2,
+      "site_mw_curve": null,
       "reported_value": "Ved full utbyggelse på 250 MW tilsier vårt estimat minimum 500 årsverk knyttet til selve datasenteret når det er i drift",
       "shared_figure": false,
       "source_urls": [
@@ -795,8 +772,7 @@
       "jobs_per_mw_low": 0.48,
       "jobs_per_mw_high": 0.48,
       "jobs_per_mw": 0.48,
-      "jobs_per_mw_at_site_mw_low": 0.48,
-      "jobs_per_mw_at_site_mw_high": 0.48,
+      "site_mw_curve": null,
       "reported_value": "i første etape at skabe omkring 120 arbejdspladser",
       "shared_figure": false,
       "source_urls": [
@@ -828,8 +804,7 @@
       "jobs_per_mw_low": 0.333,
       "jobs_per_mw_high": 0.5,
       "jobs_per_mw": 0.417,
-      "jobs_per_mw_at_site_mw_low": 0.417,
-      "jobs_per_mw_at_site_mw_high": 0.417,
+      "site_mw_curve": null,
       "reported_value": "omkring 100–150 direkta arbetstillfällen",
       "shared_figure": false,
       "source_urls": [
@@ -867,8 +842,7 @@
       "jobs_per_mw_low": 0.667,
       "jobs_per_mw_high": null,
       "jobs_per_mw": 0.667,
-      "jobs_per_mw_at_site_mw_low": 0.667,
-      "jobs_per_mw_at_site_mw_high": 0.667,
+      "site_mw_curve": null,
       "reported_value": "drygt 200 fasta jobb",
       "shared_figure": false,
       "source_urls": [
@@ -901,8 +875,7 @@
       "jobs_per_mw_low": 0.323,
       "jobs_per_mw_high": 0.323,
       "jobs_per_mw": 0.323,
-      "jobs_per_mw_at_site_mw_low": 0.323,
-      "jobs_per_mw_at_site_mw_high": 0.323,
+      "site_mw_curve": null,
       "reported_value": "around 100 permanent positions",
       "shared_figure": false,
       "source_urls": [
@@ -935,8 +908,7 @@
       "jobs_per_mw_low": 0.571,
       "jobs_per_mw_high": 0.571,
       "jobs_per_mw": 0.571,
-      "jobs_per_mw_at_site_mw_low": 0.571,
-      "jobs_per_mw_at_site_mw_high": 0.571,
+      "site_mw_curve": null,
       "reported_value": "At full capacity, this will be around 200 people on site",
       "shared_figure": false,
       "source_urls": [
@@ -968,8 +940,7 @@
       "jobs_per_mw_low": null,
       "jobs_per_mw_high": 1.143,
       "jobs_per_mw": 1.143,
-      "jobs_per_mw_at_site_mw_low": 1.143,
-      "jobs_per_mw_at_site_mw_high": 1.143,
+      "site_mw_curve": null,
       "reported_value": "op imod 400 permanente arbejdspladser på Nordfalster",
       "shared_figure": false,
       "source_urls": [
@@ -1001,8 +972,7 @@
       "jobs_per_mw_low": 0.727,
       "jobs_per_mw_high": 0.727,
       "jobs_per_mw": 0.727,
-      "jobs_per_mw_at_site_mw_low": 0.727,
-      "jobs_per_mw_at_site_mw_high": 0.727,
+      "site_mw_curve": null,
       "reported_value": "400 medarbejdere i alt med et fuldt realiseret projekt",
       "shared_figure": false,
       "source_urls": [
@@ -1034,8 +1004,7 @@
       "jobs_per_mw_low": 0.333,
       "jobs_per_mw_high": 0.5,
       "jobs_per_mw": 0.417,
-      "jobs_per_mw_at_site_mw_low": 0.417,
-      "jobs_per_mw_at_site_mw_high": 0.417,
+      "site_mw_curve": null,
       "reported_value": "200–300 fasta jobb i drift",
       "shared_figure": false,
       "source_urls": [
@@ -1072,8 +1041,7 @@
       "jobs_per_mw_low": 0.5,
       "jobs_per_mw_high": 0.5,
       "jobs_per_mw": 0.5,
-      "jobs_per_mw_at_site_mw_low": 0.5,
-      "jobs_per_mw_at_site_mw_high": 0.5,
+      "site_mw_curve": null,
       "reported_value": "kampuksen valmistuttua noin 300 henkilöä",
       "shared_figure": false,
       "source_urls": [
@@ -1105,8 +1073,21 @@
       "jobs_per_mw_low": 0.356,
       "jobs_per_mw_high": null,
       "jobs_per_mw": 0.487,
-      "jobs_per_mw_at_site_mw_low": 0.772,
-      "jobs_per_mw_at_site_mw_high": 0.356,
+      "site_mw_curve": [
+        [388.8, 0.772],
+        [426.6, 0.703],
+        [464.4, 0.646],
+        [502.2, 0.597],
+        [540, 0.556],
+        [577.8, 0.519],
+        [615.6, 0.487],
+        [653.4, 0.459],
+        [691.2, 0.434],
+        [729, 0.412],
+        [766.8, 0.391],
+        [804.6, 0.373],
+        [842.4, 0.356]
+      ],
       "reported_value": "more than 300 QTS operational jobs",
       "shared_figure": false,
       "source_urls": [
@@ -1137,8 +1118,7 @@
       "jobs_per_mw_low": 0.417,
       "jobs_per_mw_high": 0.417,
       "jobs_per_mw": 0.417,
-      "jobs_per_mw_at_site_mw_low": 0.417,
-      "jobs_per_mw_at_site_mw_high": 0.417,
+      "site_mw_curve": null,
       "reported_value": "400 faste arbejdspladser, når det er fuldt udbygget",
       "shared_figure": false,
       "source_urls": [
