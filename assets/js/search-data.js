@@ -38,8 +38,8 @@ ninja.data = [{
             },},{id: "news-i-m-presenting-an-upcoming-paper-tax-exemptions-for-drop-in-biofuels-and-transport-decarbonisation-evidence-from-sweden-at-the-2026-iaee-european-conference-in-september",
           title: 'I’m presenting an upcoming paper, Tax Exemptions for Drop-In Biofuels and Transport Decarbonisation:...',
           description: "",
-          section: "News",},{id: "news-i-m-presenting-work-on-estimating-the-effect-of-datacenter-deployment-on-electricity-prices-in-the-nordics-and-impacts-on-industrial-output-at-the-energy-amp-amp-climate-modeling-forum-ecemp",
-          title: 'I’m presenting work on estimating the effect of datacenter deployment on electricity prices...',
+          section: "News",},{id: "news-i-m-presenting-work-on-estimating-the-effect-of-data-center-deployment-on-electricity-prices-in-the-nordics-and-impacts-on-industrial-output-at-the-energy-amp-amp-climate-modeling-forum-ecemp",
+          title: 'I’m presenting work on estimating the effect of data center deployment on electricity...',
           description: "",
           section: "News",},{id: "news-new-paper-published-in-energy-research-amp-amp-social-science-the-politics-of-baselines-a-political-feasibility-framework-for-energy-and-climate-scenarios-available-here",
           title: 'New paper published in Energy Research &amp;amp;amp; Social Science: The politics of baselines:...',
@@ -52,6 +52,11 @@ ninja.data = [{
           description: "Public database with plans and electricity use estimates for new datacenters across the Nordics.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/datacenter-tracker/";
+            },},{id: "projects-data-center-waste-heat-in-district-heating",
+          title: 'Data center waste heat in district heating',
+          description: "How much data center waste heat a district heating network can use, and what it replaces.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/dc-heat/";
             },},{id: "projects-drivetrain-transition-policy-scenarios",
           title: 'Drivetrain transition policy scenarios',
           description: "Interactive policy scenarios for projected Swedish new-car sales shares by drivetrain.",
@@ -59,7 +64,7 @@ ninja.data = [{
               window.location.href = "/projects/drivetrain-demand-model/";
             },},{id: "projects-political-feasibility-in-energy-and-climate-scenarios",
           title: 'Political feasibility in energy and climate scenarios',
-          description: "An interactive introduction to a framework for identifying plausible policy trajectories and comparing their political feasibility, illustrated through Swedish datacenter policy.",
+          description: "An interactive introduction to a framework for identifying plausible policy trajectories and comparing their political feasibility, illustrated through Swedish data center policy.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/political-feasibility/";
             },},{id: "teachings-data-science-fundamentals",
