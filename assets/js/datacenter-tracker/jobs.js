@@ -12,7 +12,7 @@
   const typeLabels = { announced: "Announced", estimate: "Estimate", observed: "Observed at an operating site", unknown: "Unknown kind" };
   const unitLabels = { jobs: "jobs", people: "people", fte: "full-time equivalents" };
   const sourceKeys = ["projects", "capacity", "sources", "land_employment", "model", "tracker", "method"];
-  const BOUND_PX = 16;
+  const BOUND_PX = 18;
 
   function assertData(value, data) {
     if (!value || value.version !== 1 || !Array.isArray(value.points) || !value.coverage)
@@ -82,7 +82,7 @@
       new ResizeObserver(() => { if (chart.clientWidth !== lastWidth) render(); }).observe(chart);
       inputs.forEach((input) => input.addEventListener("change", render));
       const shape = (p) => d3.symbol().type(p.figure_type === "observed" ? d3.symbolSquare : p.figure_type === "estimate" ? d3.symbolDiamond2 : d3.symbolCircle)
-        .size(p.figure_type === "estimate" ? 62 : 58)();
+        .size(p.figure_type === "estimate" ? 78 : 72)();
 
       function render() {
         const view = inputs.find((i) => i.checked)?.value || "jobs";
@@ -97,7 +97,7 @@
         const compact = width < 560;
         const m = { left: 40, right: 16, top: 46, bottom: 44 };
         const plotW = width - m.left - m.right;
-        const plotH = compact ? 260 : 330;
+        const plotH = compact ? 300 : 360;
         svg.attr("viewBox", `0 0 ${width} ${plotH + m.top + m.bottom}`);
         plot.attr("transform", `translate(${m.left},${m.top})`);
         const animate = lastWidth === width && !reduced();
@@ -121,6 +121,16 @@
         // Points above a cut scale sit in a row above the top line.
         const ABOVE = -14;
         const yv = (v) => (clip !== null && v > yTop ? ABOVE : y(v));
+        // In that row, markers are nudged apart so that close values stay visible on a narrow screen.
+        const aboveX = new Map();
+        if (clip !== null) {
+          let last = -Infinity;
+          for (const p of jobs.points.filter((q) => mid(q) > yTop).sort((a, b) => a.site_mw - b.site_mw)) {
+            last = Math.max(x(p.site_mw), last + 12);
+            aboveX.set(p, last);
+          }
+        }
+        const px = (p) => aboveX.get(p) ?? x(p.site_mw);
         const yLine = (v) => y(Math.min(v, yTop));
         gridG.transition(t).call(d3.axisLeft(y).ticks(compact ? 4 : 6).tickSize(-plotW).tickFormat((v) => v.toLocaleString("en-US")));
         axisG.attr("transform", `translate(0,${plotH})`).transition(t)
@@ -155,7 +165,7 @@
 
         pointsG.selectAll("path.dc-jobs-point").data(jobs.points, (p) => p.figure_id)
           .join((enter) => enter.append("path").attr("class", "dc-jobs-point").attr("d", shape)
-            .attr("transform", (p) => `translate(${x(p.site_mw)},${yv(mid(p))})`)
+            .attr("transform", (p) => `translate(${px(p)},${yv(mid(p))})`)
             .attr("tabindex", 0).attr("role", "button")
             .on("pointerenter", (event, p) => { if (event.pointerType === "mouse") show(p); })
             .on("click", (event, p) => show(p, true))
@@ -164,18 +174,18 @@
           .classed("dc-jobs-shared", (p) => p.shared_figure)
           .classed("dc-jobs-selected", (p) => p === selected)
           .style("--dc-jobs-colour", (p) => `var(--dc-country-${p.country})`)
-          .transition(t).attr("transform", (p) => `translate(${x(p.site_mw)},${yv(mid(p))})`);
+          .transition(t).attr("transform", (p) => `translate(${px(p)},${yv(mid(p))})`);
         // Points above the top of the scale stay at the edge, with their value.
         // Points close together share one label, in the order of the markers.
         const above = clip === null ? [] : jobs.points.filter((p) => mid(p) > clip).sort((a, b) => a.site_mw - b.site_mw);
         const groups = [];
         for (const p of above) {
           const last = groups[groups.length - 1];
-          if (last && x(p.site_mw) - x(last[last.length - 1].site_mw) < 40) last.push(p); else groups.push([p]);
+          if (last && px(p) - px(last[last.length - 1]) < 40) last.push(p); else groups.push([p]);
         }
         clipG.selectAll("text").data(groups, (g) => g[0].figure_id)
           .join("text").attr("class", "dc-jobs-clip-label")
-          .attr("x", (g) => x(g[g.length - 1].site_mw) + 9).attr("y", ABOVE + 4)
+          .attr("x", (g) => px(g[g.length - 1]) + 10).attr("y", ABOVE + 4)
           .text((g) => `↑ ${g.map((p) => num(mid(p), 1)).join(" · ")}`);
         if (selected) show(selected);
       }
@@ -189,20 +199,22 @@
         const head = el("p", "dc-jobs-readout-head");
         head.append(el("strong", null, p.project_name), doc.createTextNode(` · ${countryNames[p.country] || p.country}`));
         if (p.scope) head.append(doc.createTextNode(` · ${p.scope}`));
-        const list = el("dl", "dc-jobs-readout-list");
-        const row = (term, ...value) => { list.append(el("dt", null, term)); const dd = el("dd"); dd.append(...value); list.append(dd); };
-        row("Operating jobs", `${jobsText(p)} (${(typeLabels[p.figure_type] || p.figure_type).toLowerCase()})`);
-        row("Source wording", `“${p.reported_value}”`);
-        row("Site capacity", `${mwText(p.site_mw_low, p.site_mw_high)} MW`);
-        row("Jobs per MW", ratioText(p));
-        if (p.shared_figure) row("Note", "The developer gives the same figure for other sites. It may be a general estimate rather than one for this site.");
-        const links = el("span");
+        // Key figures on one line that wraps on a narrow screen, then the source wording and links.
+        const facts = el("p", "dc-jobs-readout-facts");
+        const fact = (strong, rest) => { const f = el("span", "dc-jobs-readout-fact"); f.append(el("strong", null, strong)); if (rest) f.append(doc.createTextNode(` ${rest}`)); facts.append(f); };
+        fact(jobsText(p), `· ${(typeLabels[p.figure_type] || p.figure_type).toLowerCase()}`);
+        fact(`${mwText(p.site_mw_low, p.site_mw_high)} MW`, "site capacity");
+        fact(ratioText(p), "jobs per MW");
+        const quote = el("p", "dc-jobs-readout-quote", `“${p.reported_value}”`);
+        const links = el("span", "dc-jobs-readout-sources", " Sources ");
         [...p.source_urls, ...p.capacity_source_urls.filter((u) => !p.source_urls.includes(u))].forEach((url, i) => {
           if (i) links.append(doc.createTextNode(" · "));
           const a = el("a", null, String(i + 1)); a.href = url; a.rel = "noopener"; links.append(a);
         });
-        row("Sources", links);
-        readout.replaceChildren(head, list);
+        quote.append(links);
+        const parts = [head, facts, quote];
+        if (p.shared_figure) parts.push(el("p", "dc-jobs-readout-note", "The developer gives the same figure for other sites. It may be a general estimate rather than one for this site."));
+        readout.replaceChildren(...parts);
       }
 
       container.querySelector(".dc-jobs-content").hidden = false;
@@ -237,7 +249,7 @@
       } else {
         const p = { figure_type: kind === "shared" ? "announced" : kind };
         icon.append("path").attr("class", "dc-jobs-point" + (kind === "shared" ? " dc-jobs-shared" : ""))
-          .attr("d", d3.symbol().type(p.figure_type === "observed" ? d3.symbolSquare : p.figure_type === "estimate" ? d3.symbolDiamond2 : d3.symbolCircle).size(58)());
+          .attr("d", d3.symbol().type(p.figure_type === "observed" ? d3.symbolSquare : p.figure_type === "estimate" ? d3.symbolDiamond2 : d3.symbolCircle).size(66)());
       }
       item.prepend(icon.node());
     });

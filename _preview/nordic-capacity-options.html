@@ -1,0 +1,99 @@
+<div id="nordic-options" class="viz-carousel" aria-label="Tre diagramförslag">
+  <section data-variant="Landspaneler"><div class="nc"></div></section>
+  <section data-variant="Intervall vid slutåret" hidden><div class="nc"></div></section>
+  <section data-variant="Land i fokus" hidden><div class="nc"></div></section>
+</div>
+<style>
+#nordic-options .nc{background:#f6f0e8;color:#25251f;font:14px/1.35 'Helvetica Neue',Arial,sans-serif;padding:22px clamp(12px,3vw,30px);box-sizing:border-box;min-height:510px}
+#nordic-options .nc-title{font-size:clamp(21px,3.5vw,27px);letter-spacing:-.7px;font-weight:400}
+#nordic-options .nc-sub{font-size:13px;color:#565951;margin:5px 0 20px}
+#nordic-options .nc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px}
+#nordic-options .nc-head{display:flex;justify-content:space-between;align-items:center;font-size:15px;flex-wrap:wrap}
+#nordic-options .nc-head span{font-size:13px;color:#484c46;font-variant-numeric:tabular-nums}
+#nordic-options .nc svg{display:block;width:100%;font:12px 'Helvetica Neue',Arial,sans-serif}
+#nordic-options .nc-choices{display:flex;gap:4px 18px;flex-wrap:wrap}
+#nordic-options .nc button{background:transparent;color:inherit;border:0;border-bottom:1.5px solid transparent;padding:6px 0;font:inherit;cursor:pointer}
+#nordic-options .nc button[aria-pressed=true]{border-color:currentColor}
+#nordic-options .nc i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media(max-width:540px){#nordic-options .nc-grid{gap:20px 14px}#nordic-options .nc-head{display:grid}#nordic-options .nc-choices{gap:0 12px}#nordic-options .nc button{font-size:13px;min-height:44px}#nordic-options .nc{min-height:550px}}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('nordic-options')
+const data=[
+['Finland','#4c7088',[0,.0801,.4094,.927,1.691,2.4564,3.6084,4.8718,6.3419,7.5984,8.664],[0,.1185,.5558,1.5256,3.4424,5.4089,7.8572,9.8214,11.0348,11.0348,11.0348]],
+['Sweden','#9b6659',[0,.0378,.2062,.6943,.9907,1.3405,2.1722,3.0951,3.8759,4.6565,5.3927],[0,.0378,.2142,.865,2.1127,3.6605,5.2443,6.3399,7.2389,7.2889,7.3389]],
+['Norway','#5f7968',[0,.058,.2434,.4069,.569,1.0705,1.2169,2.1281,3.0233,3.9115,4.7847],[0,.3413,.7287,1.0451,2.4568,4.1101,5.1758,6.202,7.226,7.226,7.226]],
+['Denmark','#b18b5e',[0,0,.0263,.0526,.1413,.404,.6787,1.455,2.3273,3.2092,3.8931],[0,.0023,.0286,.2529,1.1681,2.0832,2.9961,3.9089,4.6388,4.6628,4.6868]]
+]
+const range=d=>d[2][10].toFixed(1)+'–'+d[3][10].toFixed(1)+' GW'
+const dot=d=>'<i style="background:'+d[1]+'"></i>'
+const max=Math.ceil(Math.max(...data.flatMap(d=>d[3]))/2)*2
+root.querySelectorAll('.nc').forEach((box,mode)=>{
+let focus=0
+box.innerHTML='<div class="nc-title">Projected capacity in operation</div><div class="nc-sub">All announced · Cumulative additions since 2025, GW</div>'
+const stage=document.createElement('div')
+if(mode===2){
+const controls=document.createElement('div')
+controls.className='nc-choices'
+data.forEach((d,i)=>{
+const b=document.createElement('button')
+b.type='button'
+b.innerHTML=dot(d)+d[0]
+b.onclick=()=>{focus=i;draw()}
+controls.append(b)
+})
+box.append(controls)
+}
+box.append(stage)
+if(mode===0){
+stage.className='nc-grid'
+stage.innerHTML=data.map(d=>'<div><div class="nc-head"><div>'+dot(d)+d[0]+'</div><span>'+range(d)+'</span></div><div class="nc-chart"></div></div>').join('')
+}else{
+stage.innerHTML='<div class="nc-chart"></div><div style="font-size:12px;color:#565951">'+(mode===1?'Lines show upper estimates. Vertical bars show the 2035 ranges.':'Select a country to see its range. Other lines show upper estimates.')+'</div>'
+}
+function draw(){
+box.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===focus)))
+stage.querySelectorAll('.nc-chart').forEach((el,k)=>{
+const w=el.clientWidth
+if(!w)return
+const small=mode===0,h=small?170:mode===1?365:326,l=small?23:28,r=w-(small?6:104),x=i=>l+i*(r-l)/10,y=v=>h-28-v*(h-48)/max
+let s=''
+const line=(a,b,c,d,col,weight=1)=>s+='<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+col+'" stroke-width="'+weight+'"/>'
+const label=(a,b,t,anchor='start',color='#585b54',size=12)=>s+='<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" fill="'+color+'" style="font-size:'+size+'px">'+t+'</text>'
+for(let j=0;j<=max;j+=small?4:2){
+line(l,y(j),r,y(j),j?'#dcd9d0':'#a7a89d',.8)
+label(l-7,y(j)+4,j,'end')
+}
+for(const i of (r-l<115?[0,10]:[0,5,10]))label(x(i),h-7,2025+i,i===0?'start':i===10?'end':'middle')
+const points=a=>a.map((v,i)=>x(i)+','+y(v))
+const order=small?[k]:mode===2?[0,1,2,3].filter(i=>i!==focus).concat(focus):[0,1,2,3]
+for(const i of order){
+const d=data[i], [name,c,lo,hi]=d,active=small||mode===2&&focus===i
+const stroke=mode===2&&!active?'#bcbab2':c
+if(active){
+s+='<polygon points="'+points(hi).concat(points(lo).reverse()).join(' ')+'" fill="'+c+'" opacity=".18"/><polyline points="'+points(lo).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="1.15"/>'
+}
+s+='<polyline points="'+points(hi).join(' ')+'" fill="none" stroke="'+stroke+'" stroke-linejoin="round" stroke-width="'+(active?2.2:1.7)+'"/>'
+const a=y(hi[10]),b=y(lo[10])
+if(mode===1){
+const xx=r+(i===1?-5:i===2?5:0)
+line(xx,a,xx,b,c,2)
+for(const yy of [a,b])line(xx-3.5,yy,xx+3.5,yy,c,1.6)
+}
+if(mode!==1)for(const yy of active?[a,b]:[a])s+='<circle cx="'+r+'" cy="'+yy+'" r="2.6" fill="'+stroke+'"/>'
+if(!small){
+const yy=a+[0,-17,24,16][i]
+line(r+7,a,r+15,yy,stroke,1)
+label(r+19,yy-2,name,'start',mode===2&&!active?'#65665f':c,13)
+label(r+19,yy+13,range(d))
+}
+}
+el.innerHTML='<svg role="img" aria-label="'+order.map(i=>data[i][0]+' 2035 '+range(data[i])).join(', ')+'" viewBox="0 0 '+w+' '+h+'">'+s+'</svg>'
+})
+}
+new ResizeObserver(draw).observe(box)
+draw()
+})
+})()
+</script>

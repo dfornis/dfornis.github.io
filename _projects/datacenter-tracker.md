@@ -44,7 +44,9 @@ permalink: /projects/datacenter-tracker/
           </div>
         </div>
       </div>
+      <div class="dc-timeline-countries" data-timeline-countries role="group" aria-label="Country shown with its range"></div>
       <div class="dc-timeline-chart"></div>
+      <p class="dc-timeline-hint">Select a country to see its range. The other lines show upper estimates.</p>
       <div class="dc-timeline-legend" data-band-legend data-use-visible><span class="baseline"><i></i>Existing sites, 2025 level</span></div>
       <div class="dc-timeline-legend dc-timeline-bar-legend" hidden><span><i></i>Low end of range</span><span class="upper"><i></i>Up to high end of range</span></div>
       <div class="dc-timeline-legend dc-electricity-history-key" data-use-visible><span data-history-symbol="measured">NVE</span><span data-history-symbol="measured_subset">Elhub</span><span data-history-symbol="reported">EU reports</span><span data-history-symbol="estimate">RISE estimates</span></div>
@@ -116,7 +118,7 @@ permalink: /projects/datacenter-tracker/
 </section>
 </div>
 
-<section id="dc-jobs" class="dc-timeline dc-jobs" aria-labelledby="dc-jobs-title" data-jobs="{{ '/assets/data/datacenters/jobs.json' | relative_url }}?v=5.7.0">
+<section id="dc-jobs" class="dc-timeline dc-jobs" aria-labelledby="dc-jobs-title" data-jobs="{{ '/assets/data/datacenters/jobs.json' | relative_url }}?v=5.7.1">
   <h2 id="dc-jobs-title" class="dc-jobs-heading" aria-live="polite"><span data-heading="jobs" class="dc-heading-current">Announced operating jobs and site capacity</span><span data-heading="per_mw" aria-hidden="true">Announced operating jobs per MW</span></h2>
   <p class="dc-chart-subtitle">Staff at the site once it is in operation, as stated by developers, municipalities and planning studies.</p>
   <div class="dc-jobs-content" hidden>
@@ -1061,14 +1063,14 @@ pre {
   #tracker-table > tbody > tr.detail-row > td.detail-cell { padding-left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="{{ '/assets/css/datacenter-tracker-timeline.css' | relative_url }}?v=5.5.1">
+<link rel="stylesheet" href="{{ '/assets/css/datacenter-tracker-timeline.css' | relative_url }}?v=5.7.1">
 <link rel="stylesheet" href="{{ '/assets/css/datacenter-tracker-method.css' | relative_url }}?v=5.4.4">
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-<script src="{{ '/assets/js/datacenter-tracker/method-flow.js' | relative_url }}?v=5.4.4" defer></script>
+<script src="{{ '/assets/js/datacenter-tracker/method-flow.js' | relative_url }}?v=5.7.1" defer></script>
 <script src="{{ '/assets/js/datacenter-tracker/scenario-map-d3.js' | relative_url }}?v=5.6.8" defer></script>
-<script src="{{ '/assets/js/datacenter-tracker/timeline.js' | relative_url }}?v=5.5.4" defer></script>
+<script src="{{ '/assets/js/datacenter-tracker/timeline.js' | relative_url }}?v=5.7.1" defer></script>
 <link rel="stylesheet" href="{{ '/assets/css/datacenter-tracker-electricity.css' | relative_url }}?v=5.5.1">
 <script src="{{ '/assets/js/datacenter-tracker/electricity-use.js' | relative_url }}?v=5.4.4" defer></script>
-<link rel="stylesheet" href="{{ '/assets/css/datacenter-tracker-jobs.css' | relative_url }}?v=5.7.0">
-<script src="{{ '/assets/js/datacenter-tracker/jobs.js' | relative_url }}?v=5.7.0" defer></script>
+<link rel="stylesheet" href="{{ '/assets/css/datacenter-tracker-jobs.css' | relative_url }}?v=5.7.1">
+<script src="{{ '/assets/js/datacenter-tracker/jobs.js' | relative_url }}?v=5.7.1" defer></script>
 <script src="{{ '/assets/js/datacenter-tracker.js' | relative_url }}?v=5.7.0" defer></script>

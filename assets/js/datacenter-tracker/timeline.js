@@ -165,6 +165,21 @@
       const subtitle = container.querySelector("[data-timeline-subtitle]");
       let subtitleTimer = null;
       let selectedYear = timeline.years.at(-1);
+      // One country is shown with its range in colour. The others are thin grey lines at their upper estimate.
+      let selectedCountry = null;
+      const picker = container.querySelector("[data-timeline-countries]");
+      const pickerButtons = countries.map((country) => {
+        const button = doc.createElement("button");
+        button.type = "button";
+        button.className = "dc-timeline-country";
+        button.dataset.country = country;
+        const dot = doc.createElement("i");
+        dot.style.background = `var(--dc-country-${country})`;
+        button.append(dot, doc.createTextNode(countryNames[country] || country));
+        button.addEventListener("click", () => { selectedCountry = country; render(); });
+        picker?.append(button);
+        return button;
+      });
       let lastWidth = null;
       const reducedMotion = () => Boolean(global.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
       const resizeObserver = new ResizeObserver(() => { if (chart.clientWidth !== lastWidth) render(); });
@@ -202,11 +217,11 @@
         if (use) {
           sentences.push("Existing sites are held at their 2025 level and new projects are added on top.");
           if (types.length || hq) sentences.push("The filter applies to the new projects only.");
-          sentences.push("The shaded area for each country runs from the lower to the upper estimate.");
+          sentences.push("The shaded area runs from the lower to the upper estimate.");
         } else if (added) {
           sentences.push("The dark part of each bar is the lower estimate. The full bar is the upper estimate.");
         } else {
-          sentences.push("The shaded area for each country runs from the lower to the upper estimate.");
+          sentences.push("The shaded area runs from the lower to the upper estimate.");
         }
         return sentences.join(" ");
       }
@@ -244,8 +259,8 @@
         setSubtitle(subtitleText(state, use, added, familyLabel));
         container.querySelectorAll("[data-timeline-family-name]").forEach((el) => { el.textContent = familyLabel; });
         svg.select("desc").text(use
-          ? "One band per country. Each band starts at the 2025 level for existing sites and runs from the lower to the upper estimate with new capacity. Points before 2026 are historical figures."
-          : "One band per country, from the lower to the upper estimate. Values are listed in the table below the chart.");
+          ? "The selected country is shown as a band from the lower to the upper estimate, starting at the 2025 level for existing sites, with historical figures before 2026. Other countries are lines at their upper estimate."
+          : "The selected country is shown as a band from the lower to the upper estimate. Other countries are lines at their upper estimate. Values for all countries are listed below the chart.");
 
         // New capacity, as in the tracker: cumulative or added per year, from timeline.json.
         const capacitySeries = makeSeries(timeline, data, { family: state.family, hq: state.hq, type: state.type, measure: "mw", countries });
@@ -273,6 +288,15 @@
           return { key: country, label, color, history: [], points };
         });
 
+        if (!countries.includes(selectedCountry)) {
+          // Start with the country that has the largest upper estimate in the last year.
+          selectedCountry = [...series].sort((a, b) => (b.points.at(-1).high ?? 0) - (a.points.at(-1).high ?? 0))[0]?.key ?? countries[0];
+        }
+        series.forEach((c) => { c.selected = c.key === selectedCountry; });
+        const chosen = series.filter((c) => c.selected);
+        const muted = "var(--dc-chart-muted)";
+        const tone = (c) => (c.selected ? c.color : muted);
+        pickerButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.country === selectedCountry)));
         message.textContent = !use && series.every((country) => country.points.every((point) => !point.high))
           ? unknown ? "No quantified additions in this selection. Some capacity has no MW figure." : "No additions in this selection."
           : "";
@@ -286,9 +310,9 @@
         const width = Math.max(300, chart.clientWidth);
         const compact = width < 560;
         // Country names and their 2035 values are written at the right end of the bands, instead of a legend.
-        const m = { left: 40, right: compact ? 100 : 136, top: 30, bottom: 28 };
+        const m = { left: 40, right: compact ? 92 : 128, top: 30, bottom: 28 };
         const plotW = width - m.left - m.right;
-        const plotH = compact ? 240 : 300;
+        const plotH = compact ? 280 : 320;
         svg.attr("viewBox", `0 0 ${width} ${plotH + m.top + m.bottom}`);
         plot.attr("transform", `translate(${m.left},${m.top})`);
         // A change of width redraws at once. Every other change moves smoothly.
@@ -320,13 +344,18 @@
         linesG.attr("pointer-events", "none").transition(t).style("opacity", added ? 0 : 1);
         const bands = bandsG.selectAll("path.dc-timeline-band").data(series, (c) => c.key)
           .join((enter) => enter.append("path").attr("class", "dc-timeline-band").attr("d", (c) => area(c.points)))
-          .style("fill", (c) => c.color);
+          .style("fill", muted);
+        bands.transition(t).style("opacity", (c) => (c.selected ? 1 : 0));
         const highs = linesG.selectAll("path.dc-timeline-line-high").data(series, (c) => c.key)
           .join((enter) => enter.append("path").attr("class", "dc-timeline-line-high").attr("d", (c) => lineAt("high")(c.points)))
-          .style("stroke", (c) => c.color);
+          .classed("dc-timeline-line-other", (c) => !c.selected)
+          .style("stroke", tone);
         const lows = linesG.selectAll("path.dc-timeline-line-low").data(series, (c) => c.key)
           .join((enter) => enter.append("path").attr("class", "dc-timeline-line-low").attr("d", (c) => lineAt("low")(c.points)))
-          .style("stroke", (c) => c.color);
+          .style("stroke", tone);
+        lows.transition(t).style("opacity", (c) => (c.selected ? 1 : 0));
+        // The selected country is drawn on top.
+        highs.filter((c) => c.selected).raise();
         // While bars are shown the bands keep their last shape, and move to the new one when they come back.
         if (!added) {
           bands.transition(t).attr("d", (c) => area(c.points));
@@ -338,9 +367,9 @@
         // The class names are written out in full. The site's build removes CSS rules for class names
         // it cannot find in the HTML or JS, and a name built from a template is not found.
         const step = x(timeline.years[1]) - x(timeline.years[0]);
-        const barW = (step * 0.76) / series.length;
-        const barData = series.flatMap((c, ci) => c.points.filter((p) => p.year !== SEAM).map((p) => ({
-          key: `${c.key}:${p.year}`, color: c.color, at: x(p.year) - (step * 0.76) / 2 + ci * barW,
+        const barW = step * 0.6;
+        const barData = chosen.flatMap((c) => c.points.filter((p) => p.year !== SEAM).map((p) => ({
+          key: `${p.year}`, color: c.color, at: x(p.year) - barW / 2,
           low: added ? p.low : 0, high: added ? p.high : 0 })));
         barsG.attr("pointer-events", "none").transition(t).style("opacity", added ? 1 : 0);
         for (const [part, cls] of [["upper", "dc-timeline-upper"], ["lower", "dc-timeline-lower"]]) {
@@ -358,23 +387,28 @@
         baselinesG.selectAll("line.dc-timeline-baseline").data(series, (c) => c.key)
           .join((enter) => enter.append("line").attr("class", "dc-timeline-baseline").attr("y1", v(0)).attr("y2", v(0)))
           .style("stroke", (c) => c.color)
+          .style("opacity", (c) => (c.selected ? 1 : 0))
           .transition(t).attr("x1", x(SEAM)).attr("x2", x(lastYear))
           .attr("y1", (c) => v(use ? c.baseline.low_twh : 0)).attr("y2", (c) => v(use ? c.baseline.low_twh : 0));
 
         // Historical figures in the electricity view, in each country's colour.
         historyG.attr("pointer-events", use ? null : "none").transition(t).style("opacity", use ? 1 : 0);
-        if (use) historyG.selectAll("g.dc-timeline-history-country").data(series, (c) => c.key)
+        if (use) historyG.selectAll("g.dc-timeline-history-country").data(chosen, (c) => c.key)
           .join("g").attr("class", "dc-timeline-history-country")
           .each(function (c) { drawHistory(d3.select(this), c, x, y, t); });
 
         // Names at the right end, nudged apart so they never overlap. The value is the range in the last year.
         const gap = compact ? 28 : 31;
-        const ends = series.map((c) => {
+        // In the bar view only the selected country has bars, so only its name is written.
+        const hint = container.querySelector(".dc-timeline-hint");
+        if (hint) hint.textContent = added ? "Select a country to see its additions per year." : "Select a country to see its range. The other lines show upper estimates.";
+        const ends = (added ? chosen : series).map((c) => {
           const p = c.points.at(-1);
           const text = added ? ""
             : use ? `${global.DCTracker.range(p.low, p.high, "twh")} TWh`
             : range({ ...p, low: p.rawLow ?? p.low, high: p.rawHigh ?? p.high }, measure);
-          return { key: c.key, label: c.label, color: c.color, text, y: added ? v(p.high) : (v(p.low) + v(p.high)) / 2 };
+          return { key: c.key, label: c.label, color: tone(c), selected: c.selected, text,
+            y: added || !c.selected ? v(p.high) : (v(p.low) + v(p.high)) / 2 };
         }).sort((a, b) => a.y - b.y);
         ends.forEach((e, i) => { if (i && e.y - ends[i - 1].y < gap) e.y = ends[i - 1].y + gap; });
         const overflow = ends.at(-1).y - (plotH - 14);
@@ -382,13 +416,15 @@
         ends.forEach((e, i) => { if (e.y < 4 + i * gap) e.y = 4 + i * gap; });
         labelsG.selectAll("g.dc-timeline-end").data(ends, (e) => e.key)
           .join((enter) => {
-            const g = enter.append("g").attr("class", "dc-timeline-end").attr("transform", (e) => `translate(${plotW + 10},${e.y})`);
+            const g = enter.append("g").attr("class", "dc-timeline-end").attr("transform", (e) => `translate(${plotW + 10},${e.y})`)
+              .on("click", (event, e) => { selectedCountry = e.key; render(); });
             g.append("text").attr("class", "dc-timeline-end-name").attr("y", -2);
             g.append("text").attr("class", "dc-timeline-end-value").attr("y", 13);
             return g;
           })
           .each(function (e) {
             const g = d3.select(this);
+            g.classed("dc-timeline-end-other", !e.selected);
             g.select(".dc-timeline-end-name").style("fill", e.color).text(e.label);
             fadeText(g.select(".dc-timeline-end-value"), e.text, animate);
           })
@@ -402,7 +438,8 @@
             g.append("circle").attr("class", "dc-timeline-marker dc-timeline-marker-high").attr("r", 2.6);
             return g;
           });
-        markers.selectAll("circle").style("fill", function () { return this.parentNode.__data__.color; });
+        markers.selectAll("circle").style("fill", function () { return tone(this.parentNode.__data__); });
+        markers.filter((c) => c.selected).raise();
         cursor.attr("y1", 0).attr("y2", plotH);
         function placeCursor(year, transition) {
           const move = (selection) => (transition ? selection.transition(transition) : selection.interrupt());
@@ -414,7 +451,7 @@
             g.attr("display", show ? null : "none");
             if (!show) return;
             move(g.select(".dc-timeline-marker-high")).attr("cx", x(year)).attr("cy", v(p.high));
-            move(g.select(".dc-timeline-marker-low")).attr("cx", x(year)).attr("cy", v(p.low)).attr("display", p.low === p.high ? "none" : null);
+            move(g.select(".dc-timeline-marker-low")).attr("cx", x(year)).attr("cy", v(p.low)).attr("display", p.low === p.high || !c.selected ? "none" : null);
           });
         }
         const pick = (event) => inspect(Math.max(Math.max(firstYear, Math.ceil(xStart)), Math.min(lastYear, Math.round(x.invert(d3.pointer(event, plot.node())[0])))));
