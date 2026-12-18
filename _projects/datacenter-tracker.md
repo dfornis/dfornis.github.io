@@ -119,8 +119,8 @@ permalink: /projects/datacenter-tracker/
 </div>
 
 <section id="dc-jobs" class="dc-timeline dc-jobs" aria-labelledby="dc-jobs-title" data-jobs="{{ '/assets/data/datacenters/jobs.json' | relative_url }}?v=5.7.1">
-  <h2 id="dc-jobs-title" class="dc-jobs-heading" aria-live="polite"><span data-heading="jobs" class="dc-heading-current">Announced operating jobs and site capacity</span><span data-heading="per_mw" aria-hidden="true">Announced operating jobs per MW</span></h2>
-  <p class="dc-chart-subtitle">Staff at the site once it is in operation, as stated by developers, municipalities and planning studies.</p>
+  <h2 id="dc-jobs-title" class="dc-jobs-heading" aria-live="polite"><span data-heading="jobs" class="dc-heading-current">Announced operating jobs</span><span data-heading="per_mw" aria-hidden="true">Announced operating jobs per MW</span></h2>
+  <p class="dc-chart-subtitle">On-site staff once in operation, as reported by developers, municipalities and planning studies.</p>
   <div class="dc-jobs-content" hidden>
     <div class="dc-timeline-paper">
       <div class="dc-timeline-controls">
@@ -134,20 +134,18 @@ permalink: /projects/datacenter-tracker/
       </div>
       <div class="dc-jobs-chart"></div>
       <div class="dc-timeline-legend dc-jobs-legend"><span class="dc-jobs-country"><i style="background: var(--dc-country-SE)"></i>Sweden</span><span class="dc-jobs-country"><i style="background: var(--dc-country-NO)"></i>Norway</span><span class="dc-jobs-country"><i style="background: var(--dc-country-FI)"></i>Finland</span><span class="dc-jobs-country"><i style="background: var(--dc-country-DK)"></i>Denmark</span></div>
-      <div class="dc-timeline-legend dc-jobs-legend"><span data-jobs-symbol="announced">Announced</span><span data-jobs-symbol="observed">Observed</span><span data-jobs-symbol="estimate">Estimate</span><span data-jobs-symbol="shared">Same figure for several sites</span><span data-jobs-symbol="range">Range</span><span data-jobs-symbol="lower">At least</span><span data-jobs-symbol="upper">Up to</span></div>
-      <div class="dc-jobs-readout" aria-live="polite"><p class="dc-jobs-readout-empty">Select a marker to see the source figure.</p></div>
+      <div class="dc-timeline-legend dc-jobs-legend"><span data-jobs-symbol="announced">Announced</span><span data-jobs-symbol="observed">Observed</span><span data-jobs-symbol="estimate">Estimate</span><span data-jobs-symbol="shared">Repeated across sites</span><span data-jobs-symbol="range">Range</span><span data-jobs-symbol="lower">At least</span><span data-jobs-symbol="upper">Up to</span></div>
+      <div class="dc-jobs-readout" aria-live="polite"><p class="dc-jobs-readout-empty">Select a marker to see the source.</p></div>
     </div>
     <div class="dc-jobs-notes">
-      <h3>What the figures are</h3>
-      <p>The figures come from the same sources as the rest of the tracker: company announcements, municipal and planning documents, impact studies and local news. They state how many people will work at a site once it is in operation. Depending on the source, this can include contractors for security, cleaning and maintenance, so the people counted are not always employed by the operator. Most figures were published while the project was seeking land, permits or local support. A few describe the staff at sites that are already operating, and a few are estimates by others, such as a municipality comparing with other sites. Construction jobs are not included. Far more people work at a site while it is being built, but only for a few years.</p>
+      <h3>What is shown</h3>
+      <p>The data come from the same sources as the rest of the tracker: company announcements, municipal planning documents, impact assessments and local news. They describe how many people are expected to work on site once a datacenter is running. Depending on the source, this may include contractors for security, cleaning and maintenance, not just the operator's own staff. Most numbers are forecasts published while a project was seeking land, permits or local support. A handful come from sites already in operation, or from third-party estimates such as a municipality benchmarking against similar facilities. Temporary construction jobs are not included. Building a large site employs far more people, but only for a few years.</p>
       <h3>Reasons for caution</h3>
-      <p>Larger sites tend to have fewer jobs per MW. A site needs staff for security, operation and maintenance whatever its size, and that staff does not double when the capacity doubles. Servers for AI also draw much more power per rack than ordinary servers. In a planning document for the industrial park in Torsboda, <a href="https://www.svt.se/nyheter/lokalt/vasternorrland/underlaget-avslojar-jatterisk-med-ai-center-95-procent-farre-jobb-i-framtiden">Business Sweden writes</a> that this could cut the staff needed per MW by 90 percent or more. How large this effect is, and how much it matters for the figures here, is unclear, but it is worth keeping in mind.</p>
-      <p>Studies elsewhere point the same way. In the US, <a href="https://hamminstitute.org/site-files/documents/data_center_workforce.pdf">Ryu and Hiatt (2025)</a> estimate 0.15–0.35 full-time staff per MW once a site is running. In the UK, <a href="https://www.verdantthinking.org/publications-and-events/the-jobs-mirage-of-data-centres">Verdant (2026)</a> matched announced jobs to announced capacity for 20 planned sites, much as here, and found about 1.2 jobs per MW.</p>
-      <p>Most figures in this chart are higher than the US estimates. Developers have reasons to present high figures. Jobs are often the main local argument for a project when a municipality decides on land, plans and permits. A job figure in an announcement is a forecast, and nothing obliges the developer to reach it. Some figures also include contractors. Each job figure is matched as well as the sources allow to a capacity figure for the same part of the project, but the match can be wrong, for example when the two refer to different stages of a build-out.</p>
-      <p>The highest values in the jobs per MW view are observed staff at small Green Mountain sites of 7–27 MW. The studies Menon made for Green Mountain count everyone with a fixed workplace at the site, including security, contractors and customer staff.</p>
-      <p>A hollow marker shows a figure that one developer gives for two or more sites. Such a figure may be a general estimate rather than one made for the site.</p>
+      <p>Larger sites tend to have fewer jobs per MW. A datacenter needs baseline staff for security, operations and maintenance regardless of size, so headcount does not scale linearly with capacity. AI servers also draw far more power per rack than conventional ones. In a planning document for the Torsboda industrial park, <a href="https://www.svt.se/nyheter/lokalt/vasternorrland/underlaget-avslojar-jatterisk-med-ai-center-95-procent-farre-jobb-i-framtiden">Business Sweden writes</a> that this could reduce staffing per MW by 90 percent or more. How far that shift is reflected in current project forecasts is unclear.</p>
+      <p>International benchmarks show a wide gap between operational estimates and early announcements. In the US, <a href="https://hamminstitute.org/site-files/documents/data_center_workforce.pdf">Ryu and Hiatt (2025)</a> estimate 0.15–0.35 full-time jobs per MW in operation. By contrast, a UK review by <a href="https://www.verdantthinking.org/publications-and-events/the-jobs-mirage-of-data-centres">Verdant (2026)</a> matched announced jobs to planned capacity across 20 sites, much as here, and found about 1.2 jobs per MW.</p>
+      <p>Most Nordic announcements sit well above the US range. Employment is often the main local argument when a municipality decides on land, zoning and permits, and announced numbers are non-binding forecasts. Including on-site contractors also pushes totals up. Finally, while each employment claim is linked to capacity for the same part of a project where sources allow, mismatches can still occur when the two refer to different stages of a build-out.</p>
       <details class="dc-jobs-data">
-        <summary>Figures in the chart</summary>
+        <summary>Data in the chart</summary>
         <div class="dc-jobs-table-wrap">
           <table class="dc-jobs-table">
             <thead><tr><th scope="col">Project</th><th scope="col">Country</th><th scope="col">Operating jobs</th><th scope="col">Kind</th><th scope="col">Site MW</th><th scope="col">Jobs per MW</th><th scope="col">Note</th></tr></thead>
@@ -157,7 +155,7 @@ permalink: /projects/datacenter-tracker/
       </details>
     </div>
   </div>
-  <p class="dc-timeline-status dc-jobs-status" role="status">Loading job figures…</p>
+  <p class="dc-timeline-status dc-jobs-status" role="status">Loading job data…</p>
 </section>
 
 ## How the tracker works

@@ -213,7 +213,7 @@
         });
         quote.append(links);
         const parts = [head, facts, quote];
-        if (p.shared_figure) parts.push(el("p", "dc-jobs-readout-note", "The developer gives the same figure for other sites. It may be a general estimate rather than one for this site."));
+        if (p.shared_figure) parts.push(el("p", "dc-jobs-readout-note", "The developer uses the same estimate for other sites, so it may be a template rather than a site-specific forecast."));
         readout.replaceChildren(...parts);
       }
 
@@ -263,7 +263,7 @@
     body.replaceChildren(...sorted.map((p) => {
       const tr = doc.createElement("tr");
       for (const text of [nameText(p), countryNames[p.country] || p.country, jobsText(p), typeLabels[p.figure_type] || p.figure_type,
-        mwText(p.site_mw_low, p.site_mw_high), ratioText(p), p.shared_figure ? "Same figure for several sites" : ""]) {
+        mwText(p.site_mw_low, p.site_mw_high), ratioText(p), p.shared_figure ? "Repeated across sites" : ""]) {
         const td = doc.createElement("td"); td.textContent = text; tr.append(td);
       }
       return tr;
