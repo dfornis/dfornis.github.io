@@ -23,6 +23,9 @@ layout: default
             Continue reading<span class="sr-only"> {{ post.title | escape }}</span> →
           </a>
         {% endif %}
+        {% if post.title_sv != blank %}
+          <a class="blog-more blog-more-lang" href="{{ post.url | relative_url }}?lang=sv">På svenska →</a>
+        {% endif %}
       </div>
       {% if post.thumbnail != blank %}
         <a class="blog-thumbnail" href="{{ post.url | relative_url }}">

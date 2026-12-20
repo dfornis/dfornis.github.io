@@ -13,15 +13,64 @@ layout: default
   </style>
 {% endif %}
 
-<div class="post{% if page.collection == 'posts' %} blog-column blog-entry{% endif %}">
-  {% if page.collection == 'posts' %}
+{% assign is_blog_post = false %}
+{% if page.collection == 'posts' %}
+  {% assign is_blog_post = true %}
+{% endif %}
+{% assign is_bilingual = false %}
+{% if is_blog_post and page.title_sv != blank %}
+  {% assign is_bilingual = true %}
+  {% assign default_lang = page.default_lang | default: 'en' %}
+  {% assign sv_months = 'januari,februari,mars,april,maj,juni,juli,augusti,september,oktober,november,december' | split: ',' %}
+  {% assign sv_month_idx = page.date | date: '%-m' | minus: 1 %}
+  {% assign sv_month = sv_months[sv_month_idx] %}
+{% endif %}
+
+<div
+  class="post{% if is_blog_post %} blog-column blog-entry{% endif %}"
+  {% if is_bilingual %}
+    data-post-lang="{{ default_lang }}"
+    data-default-lang="{{ default_lang }}"
+    data-title-en="{{ page.title | escape }}"
+    data-title-sv="{{ page.title_sv | escape }}"
+  {% endif %}
+>
+  {% if is_bilingual %}
+    <script>
+      (function () {
+        var el = document.currentScript.parentElement;
+        var param = new URLSearchParams(window.location.search).get('lang');
+        if (param === 'sv' || param === 'en') {
+          el.setAttribute('data-post-lang', param);
+        }
+      })();
+    </script>
+  {% endif %}
+  {% if is_blog_post %}
     <nav class="blog-links" aria-label="Blog">
       <a href="{{ '/blog/' | relative_url }}">← Blog</a>
       <a href="{{ '/blog/archive/' | relative_url }}">Archive</a>
     </nav>
     <header>
-      <h1 class="blog-title">{{ page.title | escape }}</h1>
-      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%B %-d, %Y' }}</time>
+      {% if is_bilingual %}
+        <h1 class="blog-title">
+          <span data-lang="en">{{ page.title | escape }}</span>
+          <span data-lang="sv">{{ page.title_sv | escape }}</span>
+        </h1>
+        <div class="blog-meta-row">
+          <time datetime="{{ page.date | date_to_xmlschema }}">
+            <span data-lang="en">{{ page.date | date: '%B %-d, %Y' }}</span>
+            <span data-lang="sv">{{ page.date | date: '%-d' }} {{ sv_month }} {{ page.date | date: '%Y' }}</span>
+          </time>
+          <div class="blog-lang-toggle" role="group" aria-label="Language">
+            <button type="button" data-set-lang="en" aria-pressed="{% if default_lang == 'en' %}true{% else %}false{% endif %}">EN</button>
+            <button type="button" data-set-lang="sv" aria-pressed="{% if default_lang == 'sv' %}true{% else %}false{% endif %}">SV</button>
+          </div>
+        </div>
+      {% else %}
+        <h1 class="blog-title">{{ page.title | escape }}</h1>
+        <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%B %-d, %Y' }}</time>
+      {% endif %}
     </header>
   {% else %}
     <header class="post-header">
@@ -104,5 +153,54 @@ layout: default
   {% endif %}
   {% if site.giscus and page.giscus_comments %}
     {% include giscus.liquid %}
+  {% endif %}
+
+  {% if is_bilingual %}
+    <script>
+      (function () {
+        var root = document.querySelector('.blog-entry[data-post-lang]');
+        if (!root) return;
+        var defaultLang = root.getAttribute('data-default-lang') || 'en';
+        var buttons = root.querySelectorAll('.blog-lang-toggle [data-set-lang]');
+        var baseTitle = document.title;
+        var titleEn = root.getAttribute('data-title-en') || '';
+        var titleSv = root.getAttribute('data-title-sv') || '';
+
+        function applyLang(lang, updateUrl) {
+          if (lang !== 'sv' && lang !== 'en') lang = defaultLang;
+          root.setAttribute('data-post-lang', lang);
+          document.documentElement.lang = lang;
+          buttons.forEach(function (btn) {
+            btn.setAttribute('aria-pressed', btn.getAttribute('data-set-lang') === lang ? 'true' : 'false');
+          });
+          if (titleEn && titleSv) {
+            var active = lang === 'sv' ? titleSv : titleEn;
+            var inactive = lang === 'sv' ? titleEn : titleSv;
+            if (document.title.indexOf(inactive) !== -1) {
+              document.title = document.title.replace(inactive, active);
+            } else if (baseTitle.indexOf(titleEn) !== -1) {
+              document.title = baseTitle.replace(titleEn, active);
+            }
+          }
+          if (updateUrl && window.history && window.history.replaceState) {
+            var url = new URL(window.location.href);
+            if (lang === defaultLang) {
+              url.searchParams.delete('lang');
+            } else {
+              url.searchParams.set('lang', lang);
+            }
+            window.history.replaceState(null, '', url.toString());
+          }
+        }
+
+        buttons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            applyLang(btn.getAttribute('data-set-lang'), true);
+          });
+        });
+
+        applyLang(root.getAttribute('data-post-lang'), false);
+      })();
+    </script>
   {% endif %}
 </div>
