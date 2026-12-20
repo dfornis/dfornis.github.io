@@ -452,6 +452,101 @@ html[data-theme="dark"] .dcpost {
   margin-top: 3px;
 }
 
+/* Figure 5: Site-level comparison (Kvarnsveden, Torsboda, Sundsvall) */
+.dcpost .sitegroup {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 14px 0 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dcpost .sitegroup:first-of-type {
+  padding-top: 4px;
+}
+
+.dcpost .sitegroup b {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.dcpost .sitegroup span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dcpost .siterow {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  column-gap: 16px;
+  row-gap: 3px;
+  align-items: center;
+  padding: 9px 0;
+  min-height: 62px;
+  --bar-ink: var(--rust);
+}
+
+.dcpost .siterow.tech {
+  --bar-ink: var(--blue);
+}
+
+.dcpost .siterow .illus {
+  grid-row: 1 / 3;
+  max-width: 108px;
+}
+
+.dcpost .siterow svg.illus.ptl {
+  background: none;
+  height: auto;
+}
+
+.dcpost .sitelabel {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 9px;
+}
+
+.dcpost .sitelabel b {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.dcpost .sitelabel span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dcpost .sitebar-wrap {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-right: 76px;
+}
+
+.dcpost .sitebar {
+  flex: none;
+  height: 14px;
+  background: #a2b8bf;
+}
+
+.dcpost .sitebar i {
+  display: block;
+  height: 100%;
+  background: var(--bar-ink);
+}
+
+.dcpost .sitebar-wrap strong {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  letter-spacing: -0.2px;
+}
+
 @media (max-width: 650px) {
   .dcpost {
     padding: 16px 0 14px;
@@ -585,6 +680,40 @@ html[data-theme="dark"] .dcpost {
 
   .dcpost .parts span {
     font-size: 12px;
+  }
+
+  .dcpost .siterow {
+    grid-template-columns: 22% minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 4px;
+    padding: 8px 0;
+  }
+
+  .dcpost .sitelabel {
+    display: block;
+  }
+
+  .dcpost .sitelabel span {
+    display: block;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .dcpost .sitelabel b {
+    font-size: 14px;
+  }
+
+  .dcpost .sitebar-wrap {
+    margin-right: 58px;
+    gap: 7px;
+  }
+
+  .dcpost .sitebar {
+    height: 12px;
+  }
+
+  .dcpost .sitebar-wrap strong {
+    font-size: 14px;
   }
 }
 
