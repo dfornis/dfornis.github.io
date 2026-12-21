@@ -167,7 +167,7 @@ En del lokalpolitiker sätter sitt hopp till byggfasen och räknar med en våg a
 
 Finally, let's compare how many jobs data centers provide per terawatt-hour (TWh) of electricity with other electricity-intensive industries. In the Nordics, large data centers are often built on closed industrial sites or in industrial parks that already have strong grid connections. Google did this as early as 2009, when it bought Stora Enso's closed Summa paper mill in Hamina, Finland.
 
-In Sweden, there are two recent examples: Kvarnsveden in Borlänge and Torsboda in Timrå. I've also added the Kubal aluminum smelter in Sundsvall, right next to Timrå.
+In Sweden, there are two recent examples: Kvarnsveden in Borlänge and Torsboda in Timrå. I've also added the Kubal aluminum smelter in Sundsvall, right next to Timrå, as a comparison with one of the most electricity-intensive industries in the world.
 
 </div>
 
@@ -177,7 +177,7 @@ In Sweden, there are two recent examples: Kvarnsveden in Borlänge and Torsboda 
 
 Jag avslutar med en jämförelse av hur många jobb datacenter ger per terawattimme (TWh) el med andra elintensiva industrier. I Norden byggs stora datacenter ofta på nedlagda industritomter eller i industriområden som redan har tilltagna nätanslutningar. Google gjorde det redan 2009, när företaget köpte Stora Ensos nedlagda pappersbruk Summa i Fredrikshamn i Finland.
 
-I Sverige finns två färska exempel: Kvarnsveden i Borlänge och Torsboda i Timrå. Jag har också tagit med aluminiumsmältverket Kubal i närliggande Sundsvall.
+I Sverige finns två färska exempel: Kvarnsveden i Borlänge och Torsboda i Timrå. Jag har också tagit med aluminiumsmältverket Kubal i närliggande Sundsvall, som jämförelse med en av världens mest elintensiva industrier.
 
 </div>
 
@@ -193,11 +193,13 @@ Kubal in neighboring Sundsvall reports a similar number of employees, around 500
 
 Still, decision-makers in Borlänge and Timrå were never choosing between a paper mill, an anode plant, a smelter and a data center. The Kvarnsveden mill had been closed for years, and the PTL deal had already collapsed. For a municipality with an old mill site or a prepared industrial park, the realistic choice is usually between the project on the table and nothing at all. And a few hundred jobs is still better than nothing for the municipality.
 
-So are data centers ghostly shells or a new base industry? Neither, really. A gigawatt-scale campus brings a couple of hundred operating jobs, mostly through contractors, plus a few years of construction that has a temporary effect on the local economy. That is more than a ghost town, but far less than a paper mill or a battery factory using the same amount of electricity.
+So are data centers ghostly shells or a new base industry? Neither, really. A gigawatt-scale campus brings a couple of hundred operating jobs, plus a few years of construction that has a temporary effect on the local economy. That is more than a ghost town, but far less than a paper mill or a battery factory using the same amount of electricity.
 
 For a municipality with an empty industrial site, a couple of hundred jobs can still be worth having. But Swedish municipalities only receive income tax from employees who live there. The energy tax on the site's electricity and the corporate tax go to the state. How much a data center pays off locally therefore depends on how many workers actually move there, rather than flying in and out.
 
-The costs, meanwhile, are national: grid capacity that other industries could have used, and higher electricity prices across the bidding zone. Data centers are not job machines. They are electricity users that come with some jobs attached. The debate gets clearer if we start there.
+The costs, meanwhile, are national: grid capacity that other industries could have used, and higher electricity prices across the bidding zone. Nor are data centers the kind of job machines we have come to expect from heavy and process industry, which has long anchored employment in rural Sweden. In some ways they are the opposite. In the US, their job effects seem to show up in urban rather than rural areas. And given their strong reliance on imported capital goods, they are less tied to local supply chains than traditional industry.
+
+So a data center can bring hundreds of jobs to a municipality (at a steep cost to other electricity customers), but it will struggle to live up to local decision-makers' hopes for a new base industry.
 
 </div>
 
@@ -211,10 +213,12 @@ Kubal i grannkommunen Sundsvall har ungefär lika många anställda, omkring 500
 
 Men beslutsfattarna i Borlänge och Timrå stod aldrig inför ett val mellan ett pappersbruk, en anodfabrik, ett smältverk och ett datacenter. Bruket i Kvarnsveden hade varit nedlagt i flera år, och affären med PTL hade redan spruckit. För en kommun med en gammal brukstomt eller ett färdigt industriområde står valet oftast mellan det projekt som faktiskt finns och ingenting alls. Och några hundra jobb är ändå bättre än ingenting för kommunen.
 
-Är datacenter då spöklika lador av stål eller en ny basindustri? Egentligen ingetdera. En anläggning i gigawattskala ger ett par hundra driftjobb, mest via underleverantörer, plus några års byggande som har en övergående effekt på den lokala ekonomin. Det är mer än en tom lada, men betydligt mindre än ett pappersbruk eller en batterifabrik som använder lika mycket el.
+Är datacenter då spöklika lador av stål eller en ny basindustri? Egentligen ingetdera. En anläggning i gigawattskala ger ett par hundra driftjobb, plus några års byggande som har en övergående effekt på den lokala ekonomin. Det är mer än en tom lada, men betydligt mindre än ett pappersbruk eller en batterifabrik som använder lika mycket el.
 
-För en kommun med en tom industritomt kan ett par hundra jobb ändå vara värda att satsa på. Men svenska kommuner får bara den kommunala inkomstskatten från de anställda som bor där. Energiskatten på anläggningens el och bolagsskatten går till staten. Hur mycket ett datacenter lönar sig lokalt beror därför på hur många av de anställda som faktiskt flyttar dit, i stället för att jobba fly in, fly out.
+För en kommun med en tom industritomt kan ett par hundra jobb ändå vara värda att satsa på. Men svenska kommuner får bara den kommunala inkomstskatten från de anställda som bor där. Energiskatten på anläggningens el och bolagsskatten går till staten. Hur mycket ett datacenter lönar sig lokalt beror därför på hur många av de anställda som faktiskt flyttar dit. De som jobbar fly in, fly out betalar sin skatt någon annanstans.
 
-Kostnaderna är däremot nationella: nätkapacitet som andra industrier kunde ha använt och högre elpriser i hela elområdet. Datacenter är inga jobbmaskiner. De är elanvändare som kommer med några jobb på köpet. Debatten blir tydligare om vi kan enas om det.
+Kostnaderna är däremot nationella: nätkapacitet som andra industrier kunde ha använt och högre elpriser i hela elområdet. Datacenter är heller inte jobbmaskiner på samma sätt som basindustrin har varit. På vissa sätt är de snarare motsatsen. I USA verkar de positiva jobbeffekterna synas i städerna snarare än på landsbygden. Och eftersom de är så beroende av importerad utrustning är de mindre knutna till lokala leverantörer än traditionell industri.
+
+Ett datacenter kan alltså ge en kommun hundratals jobb (till en hög kostnad för övriga elkunder), men kommer att ha svårt att leva upp till lokala beslutsfattares förväntningar på en ny basindustri.
 
 </div>
