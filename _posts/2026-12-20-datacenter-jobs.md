@@ -1,7 +1,7 @@
 ---
 layout: post
-title: "Data centers use a lot of electricity. How many jobs do they bring?"
-title_sv: "Datacenter drar mycket el. Hur många jobb ger de?"
+title: "Are data centers the new paper mills?"
+title_sv: "Är datacenter en ny basindustri?"
 date: 2026-12-20
 description: "Direct operating jobs, construction booms, and electricity use across Nordic data centers, US studies, and Swedish heavy industry."
 thumbnail: /assets/img/blog/datacenter-jobs-thumb.svg
@@ -13,7 +13,7 @@ related_posts: false
 
 <div data-lang="en" markdown="1">
 
-Are data centers ghostly shells filled with rows of servers, quietly devouring electricity without a person in sight? Or are they a new base industry, employing hundreds of high-tech workers per site while supporting local supply chains? These are the two conflicting visions presented to local politicians and planners looking to revitalize their economies. Both cannot be true at the same time.
+Are data centers ghostly shells filled with rows of servers, quietly devouring electricity without a person in sight? Or are they a new base industry, employing hundreds of high-tech workers per site while supporting local supply chains? These are the two conflicting visions presented to local politicians and planners looking to revitalize their economies. The truth is somewhere in between.
 
 </div>
 
@@ -21,7 +21,7 @@ Are data centers ghostly shells filled with rows of servers, quietly devouring e
 
 <div data-lang="en" markdown="1">
 
-"A couple of dozen jobs isn't too shabby," the city manager of Raseborg in southern Finland [told Svenska Yle](https://yle.fi/a/7-10077688) in May 2025 about a planned 100 MW data center in Karis. In Sweden, a local decision-maker in Sundsvall, next to Google's planned gigawatt-scale site in Timrå, put it bluntly – he would rather have a few jobs locally, despite the heavy electricity demand, than see the power exported south, leaving zero value for the municipality.
+"Ten or so jobs is nothing to sneeze at either," the city manager of Raseborg in southern Finland [told Svenska Yle](https://yle.fi/a/7-10077688) in May 2025 about a planned 100 MW data center in Karis. In Sweden, a local decision-maker in Sundsvall, next to Google's planned gigawatt-scale site in Timrå, put it bluntly – he would rather have a few jobs locally, despite the heavy electricity demand, than see the power exported south, leaving zero value for the municipality.
 
 This is a clear trade-off between national costs, in terms of higher electricity prices and reduced power availability, and potential local gains. So how large are the local gains? In this post, I look at direct employment figures from my [Nordic Datacenter Tracker](/projects/datacenter-tracker/), compare them with observed sites and US studies, and place data centers alongside other electricity-intensive Swedish industries.
 
@@ -31,9 +31,9 @@ This is a clear trade-off between national costs, in terms of higher electricity
 
 <div data-lang="sv" markdown="1">
 
-Är datacenter spöklika lador av stål fyllda med rader av servrar, som i tysthet slukar el utan en människa i sikte? Eller är de en ny basindustri som sysselsätter hundratals kvalificerade arbetare per anläggning och samtidigt ger uppdrag åt lokala leverantörer? Det är två motstridiga bilder som möter lokalpolitiker och planerare som vill blåsa nytt liv i den lokala ekonomin. Båda kan inte stämma samtidigt.
+Är datacenter spöklika lador av stål fyllda med rader av servrar, som i tysthet slukar el utan en människa i sikte? Eller är de en ny basindustri som sysselsätter hundratals kvalificerade arbetare per anläggning och samtidigt ger uppdrag åt lokala leverantörer? Det är två motstridiga bilder som möter lokalpolitiker och planerare som vill blåsa nytt liv i den lokala ekonomin. Sanningen ligger någonstans mittemellan.
 
-”Ett tiotal arbetsplatser är inte heller fy skam”, sa stadsdirektören i Raseborg i södra Finland [till Svenska Yle](https://yle.fi/a/7-10077688) i maj 2025 om ett planerat datacenter på 100 MW i Karis. I Sverige uttryckte sig en lokal beslutsfattare i Sundsvall, granne med Googles planerade anläggning i gigawattskala i Timrå, rakt på sak: hellre några jobb lokalt, trots det stora elbehovet, än att elen går söderut utan att lämna något kvar i kommunen.
+”Ett tiotal arbetsplatser är inte heller fy skam”, sa stadsdirektören i Raseborg i södra Finland [till Svenska Yle](https://yle.fi/a/7-10077688) i maj 2025 om ett planerat datacenter på 100 MW i Karis. I Sverige sa en lokal beslutsfattare i Sundsvall, nära Googles planerade anläggning i gigawattskala i Timrå, det rakt ut: hellre några jobb på orten, trots den höga elanvändningen, än att elen går söderut utan att kommunen får något för den.
 
 Det är en tydlig avvägning mellan nationella kostnader, i form av högre elpriser och uppbokad eleffekt, och möjliga lokala vinster. Hur stora är då de lokala vinsterna? I det här inlägget går jag igenom uppgifter om direkt sysselsättning från min [kartläggning av datacenterprojekt i Norden](/projects/datacenter-tracker/), jämför dem med anläggningar i drift och amerikanska studier, och sätter datacenter i relation till andra elintensiva svenska industrier.
 
@@ -60,11 +60,11 @@ In a 2017 follow-up study, [Sweco](https://www.investindalarna.se/app/uploads/20
 
 <div data-lang="sv" markdown="1">
 
-Datacenter skiljer sig åt i storlek och användning. Kapaciteten anges oftast i megawatt (MW), antingen som IT-last eller som nätanslutning. Många planerade projekt ligger i dag på hundratals MW eller till och med i gigawattskala, och bemanningen växer inte i takt med effekten. Mindre datacenter sysselsätter ofta betydligt fler personer per MW än stora hyperscale-anläggningar, och ännu fler jämfört med anläggningar byggda för AI.
+Datacenter skiljer sig åt i storlek och användning. Kapaciteten anges oftast i megawatt (MW), antingen som IT-last eller som nätanslutning. Många planerade projekt ligger i dag på hundratals MW eller till och med i gigawattskala, och bemanningen växer inte i takt med effekten. Mindre datacenter sysselsätter ofta betydligt fler personer per MW än stora hyperscale-anläggningar, och skillnaden är ännu större mot anläggningar byggda för AI.
 
-Vi börjar med en mindre anläggning utan AI-inriktning. Tack vare svalt klimat och billig, förnybar el fick Luleå Metas första datacenter i Europa (tillkännagivet 2011, öppnat 2013). En återkommande fråga kring sådana projekt är hur många de sysselsätter, och hur många av de anställda som faktiskt bor och betalar inkomstskatt i kommunen.
+Vi börjar med en mindre anläggning utan AI-inriktning. Tack vare svalt klimat och billig, förnybar el fick Luleå Metas första datacenter i Europa (tillkännagivet 2011, öppnat 2013). En återkommande fråga är hur många som får jobb på anläggningen, och hur många av dem som faktiskt bor och betalar inkomstskatt i kommunen.
 
-I en uppföljning från 2017 fann [Sweco](https://www.investindalarna.se/app/uploads/2017/11/facebook-datahall-sweco.pdf#page=18) att den direkta sysselsättningen i driften av anläggningen i Luleå uppgick till 226 årsarbeten (heltidstjänster): 45 hos Facebook och 181 hos underleverantörer inom IT-support, nätverksunderhåll, elarbeten, bevakning och städning. Ungefär två tredjedelar (150 årsarbeten) bodde i Luleåregionen, medan 51 bodde i övriga Sverige och 25 utomlands.
+I en uppföljning från 2017 fann [Sweco](https://www.investindalarna.se/app/uploads/2017/11/facebook-datahall-sweco.pdf#page=18) att driften av anläggningen i Luleå gav 226 direkta årsarbeten (heltidstjänster): 45 hos Facebook och 181 hos underleverantörer inom IT-support, nätverksunderhåll, elarbeten, bevakning och städning. Ungefär två tredjedelar (150 årsarbeten) bodde i Luleåregionen, medan 51 bodde i övriga Sverige och 25 utomlands.
 
 </div>
 
@@ -90,9 +90,9 @@ Det här är ganska representativt för mindre datacenter utan AI-inriktning. De
 
 Man kan blåsa upp siffrorna genom att räkna in indirekta och inducerade jobb, vilket konsultbolag rutinmässigt gör när de räknar fram sysselsättningen för nya investeringar. Indirekta jobb är de som beräknas uppstå i leverantörskedjan när anläggningen köper varor och tjänster. Inducerade jobb är de som uppstår när de anställda handlar lokalt, på pizzerian eller i matbutiken. Jag tänker inte spekulera i indirekta och inducerade jobb här, eftersom de är bruttoeffekter som inte tar hänsyn till om jobben hade funnits även utan investeringen. I Luleå räknade Sweco till exempel elleveranserna till anläggningen som nya indirekta jobb i energisektorn, trots att elen hade producerats ändå. Att uppskatta indirekta och inducerade jobb kräver därför noggrann modellering och genomtänkta antaganden, något som sällan finns i konsultrapporter. Mitt råd: bortse från indirekta och inducerade jobb och håll dig till de direkta. Det är de enda som faktiskt går att belägga.
 
-## Upp i skala: nordiska siffror mot amerikanska utfall
+## Nordiska löften mot amerikanska utfall
 
-Luleå visar hur det ser ut på en mindre anläggning. Nu vidgar vi perspektivet och ser vad som händer när projekten skalas upp i Norden och USA. Här går vi över från antal jobb till driftjobb per MW, eftersom datacenter är extremt elintensiva. Frågan är vad samhället får ut av att låta billig, fossilfri el gå till de här anläggningarna i stället för till annat.
+Luleå visar hur det ser ut på en mindre anläggning. Men vad händer när anläggningarna blir större? Härifrån räknar jag driftjobb per MW i stället för antal jobb, eftersom datacenter är extremt elintensiva. Frågan är vad samhället får ut av att låta billig, fossilfri el gå till de här anläggningarna i stället för till annat.
 
 Figuren nedan visar 34 uppskattningar av direkt sysselsättning för 33 projekt i [min kartläggning](/projects/datacenter-tracker/) (mest företagens egna besked och en handfull anläggningar i drift) tillsammans med två färska amerikanska jämförelsevärden. USA är en mognare marknad för datacenter, och där finns därför fler faktiska utfall att jämföra med.
 
@@ -136,13 +136,13 @@ En sak framgår tydligt av diagrammet: ju större anläggningarna blir, desto f�
 
 Färska amerikanska uppskattningar ligger lägre. [Ryu och Hiatt (2025)](https://hamminstitute.org/site-files/documents/data_center_workforce.pdf#page=11) kommer fram till 0,15–0,35 direkta årsarbeten i drift per MW för anläggningar av olika storlek, och 0,18–0,30 årsarbeten per MW för hyperscale-anläggningar på 100 MW eller mer. En studie från [University of Montana (BBER)](https://bber.umt.edu/pubs/econ/Data%20Center%20Economic%20Impact.pdf#page=16) skattar en log-log-modell på 14 amerikanska anläggningar och finner en elasticitet på 0,58: om kapaciteten fyrdubblas från 500 MW till 2 000 MW ungefär fördubblas den permanenta personalstyrkan, från 168 till 373 personer (eller från 0,34 ner till 0,19 jobb per MW).
 
-Det är svårt att veta exakt varför de flesta nordiska anläggningar anger högre siffror än de amerikanska intervallen, men jag misstänker tre huvudsakliga skäl. För det första är de utlovade siffrorna icke-bindande uppskattningar som går ut medan exploatören letar mark, väntar på detaljplan och söker lokalt politiskt stöd. I det läget är jobben det främsta försäljningsargumentet. För det andra räknar källorna olika. Vissa tar med alla fasta underleverantörer på plats för bevakning, städning och underhåll, medan andra bara räknar kärnpersonalen. För det tredje drar AI-servrar mycket mer effekt per serverskåp än äldre molnutrustning, vilket pressar ner antalet jobb per MW ytterligare. I planeringsunderlaget för industriområdet Torsboda i Timrå [konstaterade Business Sweden](https://www.svt.se/nyheter/lokalt/vasternorrland/underlaget-avslojar-jatterisk-med-ai-center-95-procent-farre-jobb-i-framtiden) att AI-utrustningens högre effekttäthet kan minska bemanningen per MW med 90 procent eller mer.
+Det är svårt att veta exakt varför de flesta nordiska anläggningar anger högre siffror än de amerikanska studierna, men jag misstänker att det finns tre huvudförklaringar. För det första är de utlovade siffrorna icke-bindande uppskattningar som går ut medan exploatören letar mark, väntar på detaljplan och söker lokalt politiskt stöd. I det läget är jobben det främsta försäljningsargumentet. För det andra räknar källorna olika. Vissa tar med alla fasta underleverantörer på plats för bevakning, städning och underhåll, medan andra bara räknar kärnpersonalen. För det tredje drar AI-servrar mycket mer effekt per serverskåp än äldre molnutrustning, vilket pressar ner antalet jobb per MW ytterligare. I planeringsunderlaget för industriområdet Torsboda i Timrå [konstaterade Business Sweden](https://www.svt.se/nyheter/lokalt/vasternorrland/underlaget-avslojar-jatterisk-med-ai-center-95-procent-farre-jobb-i-framtiden) att AI-utrustningens högre effekttäthet kan minska bemanningen per MW med 90 procent eller mer.
 
 ## Landsbygd eller stad: var hamnar jobben?
 
-De planerade anläggningarna kommer att använda stora mängder el och samtidigt sysselsätta relativt få personer per MW. I absoluta tal kan en stor anläggning ändå ge en hel del jobb: en anläggning på 600 MW kan innebära 200 till 300 driftjobb. Det som är lätt att missa är hur olika de direkta jobben påverkar ekonomin på landsbygden och i städer.
+De planerade anläggningarna kommer att använda stora mängder el och samtidigt sysselsätta relativt få personer per MW. I absoluta tal kan en stor anläggning ändå ge en hel del jobb: en anläggning på 600 MW kan innebära 200 till 300 driftjobb. Det är lätt att missa hur olika de direkta jobben påverkar ekonomin på landsbygden och i städerna.
 
-I en färsk studie av amerikanska datacenter fann [Yue och Zeng (2026)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6497238) att etableringar i countyn utanför storstadsområden inte hade någon mätbar effekt på sysselsättningen i privat sektor. Anläggningar i storstadsområden ökade däremot antalet privata jobb, lönerna och antalet arbetsställen. I städer finns redan de tekniker och serviceföretag som en anläggning behöver, medan anläggningar på landsbygden är mer beroende av inflygande personal och av varor och tjänster utifrån.
+I en färsk studie av amerikanska datacenter fann [Yue och Zeng (2026)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6497238) att etableringar i countyn utanför storstadsområden inte hade någon mätbar effekt på sysselsättningen i privat sektor. Anläggningar i storstadsområden ökade däremot antalet privata jobb, lönerna och antalet arbetsställen. I städer finns redan de tekniker och serviceföretag som en anläggning behöver, medan anläggningar på landsbygden är mer beroende av influgen personal och av varor och tjänster utifrån.
 
 <figure class="dcpost-sketch">
   <img
@@ -153,9 +153,9 @@ I en färsk studie av amerikanska datacenter fann [Yue och Zeng (2026)](https://
 
 ## Och byggboomen då?
 
-En del lokalpolitiker sätter sitt hopp till byggfasen och räknar med en våg av lokala uppdrag och tjänster. Datacenter är enorma byggen och kräver stora byggstyrkor medan de uppförs. Ändå överskattas de lokala nyttorna lätt (och en tillfällig inströmning av resande eller utländska entreprenörer kan vara direkt störande på en liten ort), och få av byggarbetarna betalar inkomstskatt i kommunen.
+En del lokalpolitiker sätter sitt hopp till byggfasen och räknar med en våg av lokala uppdrag och tjänster. Datacenter är enorma byggen och kräver stora byggstyrkor medan de uppförs. Ändå är det lätt att överskatta den lokala nyttan (och en tillfällig anstormning av resande eller utländska entreprenörer kan vara direkt störande på en liten ort), och få av byggarbetarna betalar inkomstskatt i kommunen.
 
-[Studien från University of Montana](https://bber.umt.edu/pubs/econ/Data%20Center%20Economic%20Impact.pdf#page=12) visar detta för ett datacenter på 1 000 MW som byggs i två etapper under fyra år. I genomsnitt arbetar omkring 490 personer per år på bygget. Byggandet överlappar delvis den första driftperioden och upphör när anläggningen är färdig. Av varje 100 dollar som läggs på utrustning och byggnation lämnar 91 dollar delstaten: 70 dollar går till IT-hårdvara och 21 dollar till utrustning för kraft, kylning och säkerhet som tillverkas på annat håll. Bara 9 dollar stannar lokalt, i form av markarbeten och byggnation.
+[Studien från University of Montana](https://bber.umt.edu/pubs/econ/Data%20Center%20Economic%20Impact.pdf#page=12) visar detta för ett datacenter på 1 000 MW som byggs i två etapper under fyra år. I genomsnitt arbetar omkring 490 personer per år på bygget. Bygget pågår delvis parallellt med den första driften, och byggjobben försvinner när anläggningen är klar. Av varje 100 dollar som läggs på utrustning och byggnation lämnar 91 dollar delstaten: 70 dollar går till IT-hårdvara och 21 dollar till utrustning för kraft, kylning och säkerhet som tillverkas på annat håll. Bara 9 dollar stannar lokalt, i form av markarbeten och byggnation.
 
 </div>
 
@@ -193,7 +193,7 @@ Kubal in neighboring Sundsvall reports a similar number of employees, around 500
 
 Still, decision-makers in Borlänge and Timrå were never choosing between a paper mill, an anode plant, a smelter and a data center. The Kvarnsveden mill had been closed for years, and the PTL deal had already collapsed. For a municipality with an old mill site or a prepared industrial park, the realistic choice is usually between the project on the table and nothing at all. And a few hundred jobs is still better than nothing for the municipality.
 
-So are data centers ghostly shells or a new base industry? Somewhere in between. A gigawatt-scale campus brings a couple of hundred operating jobs, plus a few years of construction that has a temporary effect on the local economy. That is more than a ghost town, but far less than a paper mill or a battery factory using the same amount of electricity.
+So are data centers the new paper mills? Not really. A gigawatt-scale campus brings a couple of hundred operating jobs, plus a few years of construction that has a temporary effect on the local economy. That is more than a ghostly shell, but far less than a paper mill or a battery factory using the same amount of electricity.
 
 For a municipality with an empty industrial site, a couple of hundred jobs can still be worth having. But Swedish municipalities only receive income tax from employees who live there. The energy tax on the site's electricity and the corporate tax go to the state. How much a data center pays off locally therefore depends on how many workers actually move there, rather than flying in and out.
 
@@ -211,13 +211,13 @@ I Torsboda utanför Timrå blev den tidigare fabriken aldrig byggd. Den kinesisk
 
 Kubal i grannkommunen Sundsvall har ungefär lika många anställda, omkring 500, men använder 1,83 TWh om året (273 jobb/TWh). Bara steget från 650 till 1 000 MW i Torsboda motsvarar 2,3 TWh om året vid 75 procents belastning. Det är mer el än hela smältverket använder.
 
-Men beslutsfattarna i Borlänge och Timrå stod aldrig inför ett val mellan ett pappersbruk, en anodfabrik, ett smältverk och ett datacenter. Bruket i Kvarnsveden hade varit nedlagt i flera år, och affären med PTL hade redan spruckit. För en kommun med en gammal brukstomt eller ett färdigt industriområde står valet oftast mellan det projekt som faktiskt finns och ingenting alls. Och några hundra jobb är ändå bättre än ingenting för kommunen.
+Men beslutsfattarna i Borlänge och Timrå stod aldrig inför ett val mellan ett pappersbruk, en anodfabrik, ett smältverk och ett datacenter. Bruket i Kvarnsveden hade varit nedlagt i flera år, och affären med PTL hade redan spruckit. För en kommun med en gammal brukstomt eller ett färdigt industriområde står valet oftast mellan projektet som ligger på bordet och ingenting alls. Och några hundra jobb är ändå bättre än ingenting för kommunen.
 
-Är datacenter då spöklika lador av stål eller en ny basindustri? Någonstans mittemellan. En anläggning i gigawattskala ger ett par hundra driftjobb, plus några års byggande som har en övergående effekt på den lokala ekonomin. Det är mer än en tom lada, men betydligt mindre än ett pappersbruk eller en batterifabrik som använder lika mycket el.
+Är datacenter då en ny basindustri? Inte riktigt. En anläggning i gigawattskala ger ett par hundra driftjobb, plus några års byggande som har en övergående effekt på den lokala ekonomin. Det är mer än en spöklik lada, men betydligt mindre än ett pappersbruk eller en batterifabrik som använder lika mycket el.
 
 För en kommun med en tom industritomt kan ett par hundra jobb ändå vara värda att satsa på. Men svenska kommuner får bara den kommunala inkomstskatten från de anställda som bor där. Energiskatten på anläggningens el och bolagsskatten går till staten. Hur mycket ett datacenter lönar sig lokalt beror därför på hur många av de anställda som faktiskt flyttar dit. De som jobbar fly in, fly out betalar sin skatt någon annanstans.
 
-Kostnaderna är däremot nationella: nätkapacitet som andra industrier kunde ha använt och högre elpriser i hela elområdet. Datacenter är heller inte jobbmaskiner på samma sätt som basindustrin har varit. På vissa sätt är de snarare motsatsen. I USA verkar de positiva jobbeffekterna synas i städerna snarare än på landsbygden. Och eftersom de är så beroende av importerad utrustning är de mindre knutna till lokala leverantörer än traditionell industri.
+Kostnaderna är däremot nationella: nätkapacitet som andra industrier kunde ha använt och högre elpriser i hela elområdet. Datacenter är heller inte jobbmaskiner på samma sätt som basindustrin har varit. På vissa sätt är det snarare tvärtom. I USA verkar de positiva jobbeffekterna främst uppstå i städerna, inte på landsbygden. Och eftersom de är så beroende av importerad utrustning är de mindre knutna till lokala leverantörer än traditionell industri.
 
 Ett datacenter kan alltså ge en kommun hundratals jobb (till en hög kostnad för övriga elkunder), men kommer att ha svårt att leva upp till lokala beslutsfattares förväntningar på en ny basindustri.
 
