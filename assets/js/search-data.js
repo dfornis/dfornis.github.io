@@ -62,6 +62,11 @@ ninja.data = [{
           description: "Interactive policy scenarios for projected Swedish new-car sales shares by drivetrain.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/drivetrain-demand-model/";
+            },},{id: "projects-paraplui",
+          title: 'Paraplui',
+          description: "A planner for PhD students, with articles, conferences and grants on one timeline. Try it in the browser with a made-up plan.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/paraplui/";
             },},{id: "projects-political-feasibility-in-energy-and-climate-scenarios",
           title: 'Political feasibility in energy and climate scenarios',
           description: "An interactive introduction to a framework for identifying plausible policy trajectories and comparing their political feasibility, illustrated through Swedish data center policy.",
