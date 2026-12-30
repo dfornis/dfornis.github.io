@@ -3,7 +3,7 @@ layout: page
 title: Nordic datacenter tracker
 description: Public database with plans and electricity use estimates for new datacenters across the Nordics.
 hide_description: true
-img: /assets/images/project-sketches/datacenter-tracker.png
+img: /assets/images/project-sketches/datacenter-tracker-nordic-flags.png
 permalink: /projects/datacenter-tracker/
 ---
 

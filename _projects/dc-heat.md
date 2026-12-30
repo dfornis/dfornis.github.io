@@ -3,7 +3,7 @@ layout: page
 title: Data center waste heat in district heating
 description: How much data center waste heat a district heating network can use, and what it replaces.
 hide_description: true
-img: /assets/images/project-sketches/dc-heat-pipes.png
+img: /assets/images/project-sketches/dc-heat-network.png
 importance: 3
 permalink: /projects/dc-heat/
 ---
